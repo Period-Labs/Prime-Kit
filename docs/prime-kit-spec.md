@@ -6,7 +6,7 @@ slug: prime-kit-core
 type: specification.core
 status: active
 created_at: 2026-12-13
-updated_at: 2026-12-13
+updated_at: 2026-12-14
 owners:
   - period-labs
 relations: []
@@ -27,6 +27,8 @@ Language-independent contracts for reusable, broadly applicable software operati
 Non-goals: replacing standard libraries, prescribing one runtime, implementing all languages speculatively, hiding platform differences, or forcing existing consumers to rewrite working code.
 
 ## Requirements
+
+The requirements below govern every Prime Kit capability, realization and release. They cover the model, the selection of capabilities, their evolution, and the release and public surface.
 
 ### Model
 
