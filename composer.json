@@ -1,0 +1,27 @@
+{
+  "name": "period/prime-kit",
+  "description": "PHP realization of Prime Kit reusable capabilities",
+  "type": "library",
+  "require": {
+    "php": ">=8.1"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "Period\\PrimeKit\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Period\\PrimeKit\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": [
+      "@php tests/smoke.php",
+      "phpunit --bootstrap vendor/autoload.php tests"
+    ]
+  }
+}
