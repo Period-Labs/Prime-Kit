@@ -6,7 +6,7 @@ slug: prime-kit-php-realization
 type: specification.core
 status: draft
 created_at: 2026-12-13
-updated_at: 2026-12-13
+updated_at: 2026-12-14
 owners:
   - period-labs
 relations:
@@ -26,10 +26,53 @@ PHP 8.1+; five candidate classes. Provenance: [WP-Kit extraction PR #12](https:/
 
 ## Requirements
 
-- ArgsResolver: recursively merges associative arrays; replaces lists/scalars; shallow mode follows PHP array_merge. Unknown modes fall back to deep. Empty arrays are lists.
-- ArrayUtil: lookup preserves explicit null; flatten recursively traverses values and discards keys; cyclic inputs unsupported. PHP key coercion and list semantics apply. Empty-values check uses PHP empty(). makeAssociative maps requested keys to corresponding values or null.
-- Value: fallback uses PHP empty() except integer zero is preserved by default. Do not use to distinguish domain states, explicit null, false or zero-like strings.
-- ImageUtil: orientation and reduced aspect ratio require positive dimensions; ratio and padding helpers have their own existing guards. Integer limits require review.
-- TemplateFormatter: simple plain-text substitution; missing/null/array/object become empty, dots are literal key characters, output is trimmed. No escaping or HTML safety guarantee.
+Requirements record the observed legacy behavior carried over from WP-Kit. Retained tests live in `tests/*Test.php` and contract boundary tests in `tests/Contract/`. No behavior differs from WP-Kit. A behavior change requires an explicit contract decision and a WP-Kit compatibility note.
+
+### ArgsResolver
+
+- `resolve($defaults, $args, $mode = 'deep')` returns a new array and never modifies its inputs.
+- **Deep mode.** Override by key: integer keys are preserved and never renumbered, numeric-string keys match the equal integer key, and new keys are appended in argument order. A value is merged recursively only when both the default and the argument are non-empty, non-list arrays. Otherwise the argument value replaces the default. This holds for `null`, `false`, scalars, lists and `[]`, because an empty array counts as a list.
+- **Shallow mode.** PHP `array_merge`: string keys are overridden, while integer keys (including numeric-string keys, which PHP stores as integers) are renumbered and appended, not overridden.
+- **Mode matching.** Exact and case-sensitive. Any other value, such as `'Shallow'` or `''`, runs deep mode silently. Throwing on an unknown mode is a candidate contract change and is not adopted. It needs Owner approval because WP-Kit callers may rely on the fallback.
+
+### ArrayUtil
+
+- `get` returns the stored value whenever the key exists, including `null`, `false`, `0` and `''`. It returns the default only for an absent key. PHP key coercion applies: `'1'` matches `1`.
+- `flatten` traverses depth-first, discards keys at every level and returns a list. Cyclic structures are unsupported.
+- `isEmptyValues` applies PHP `empty()` to each value; an empty input returns `true`. In non-recursive mode, a nested non-empty array counts as a non-empty value. Recursive mode descends into arrays.
+- `makeAssociative($keys, $values)` is a **by-key projection**, not a positional `array_combine`. For each requested key, in order, the result holds `$values[$key]` if present (explicit `null` preserved) and `null` otherwise. Duplicate requested keys collapse. PHP key coercion applies: `'1'` becomes `1`, and a fractional float key is truncated with an `E_DEPRECATED` notice. An array key throws `TypeError`. Callers should pass only `int|string` keys.
+- `isList` and `isAssociative` follow `array_is_list`: `[]` is a list and not associative, and gapped or unordered integer keys are associative.
+
+### Value
+
+`fallback($value, $fallback, $considerZero = true)`:
+
+- With `$considerZero`, only integer `0` is preserved.
+- Every other `empty()` value returns `$fallback` unchanged: `0.0`, `-0.0`, `'0'`, `''`, `false`, `null` and `[]`.
+- Non-empty values such as `' '`, `'0.0'` and `'false'` are returned as-is.
+- Do not use it to distinguish domain states, explicit `null`, `false` or zero-like strings.
+
+### ImageUtil
+
+Each function has its own guard, and integers are exact up to `PHP_INT_MAX`.
+
+- `orientation`: `'unknown'` unless both dimensions are positive.
+- `aspectRatio`: `''` unless both dimensions are positive, including for `PHP_INT_MIN`. Otherwise it returns the ratio reduced by GCD, for example `1366×768` gives `683:384`.
+- `ratio`: guards only the height (`<= 0` returns `0.0`).
+- `paddingTopPercent`: guards only the width (`<= 0` returns `0.0`) and rounds to 4 decimals.
+- With a negative other dimension, `ratio` and `paddingTopPercent` return the arithmetic (negative) result. That output is pinned for compatibility but is **not** an accepted contract. Callers should validate dimensions, or use `normalizeSize`, which clamps negative values to `0`.
+
+### TemplateFormatter
+
+Plain-text substitution of `{{ key }}`, with optional surrounding whitespace. **The output is not escaped and carries no HTML safety guarantee**: callers escape for their output context.
+
+- Substituted values are never re-expanded, and `$` or `\` sequences in values are literal.
+- Missing keys, `null`, arrays and objects (including `Stringable`) become `''`. `true` becomes `'1'` and `false` becomes `''`. Other scalars are cast with PHP `(string)`.
+- Keys match `[A-Za-z0-9_.]+` (no Unicode flag). Dots are literal key characters, not paths. Integer keys are addressable.
+- A placeholder containing other characters (non-ASCII, `-`, or empty) is not recognized and stays in the output verbatim.
+- Only outer whitespace of the whole result is trimmed.
+- The class is intentionally non-final, unlike the other four. It is the extension point that WP-Kit's `WordPress\TemplateFormatter` relies on for its compatibility adapter.
+
+### Common
 
 Use native operations when sufficient. Candidate behavior is not a cross-language normative contract until independently reviewed. See the test plan for acceptance.
