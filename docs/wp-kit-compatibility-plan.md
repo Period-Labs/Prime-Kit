@@ -61,6 +61,8 @@ Out of scope:
 
    Observable difference: `get_class()` and `static::class` report the `Period\PrimeKit` name. The Executor found no identity-by-name use in WP-Kit `src`. Consumers must be checked in step 5.
 
+   Prototype evidence, from the Executor on 2026-12-14 in a scratch copy (not pushed): WP-Kit `3cf16fa` `src` with the five files replaced by aliases, loaded against Prime Kit `3395cc3`. Seven of seven checks passed: alias identity, static calls, `WordPress\TemplateFormatter` extending the aliased base class with `format` working, and `get_class` reporting the Prime Kit name. Prime Kit `src` is byte-identical at `4a7a388`.
+
    Rejected alternative: per-method delegation wrappers. These are acceptable only if the audit or the Owner rejects aliases, for example because of IDE or static-analysis tooling needs.
 
 2. **Add the dependency.** WP-Kit `composer.json` adds `"period/prime-kit": "0.1.0"` (an exact pin, as a VCS repository entry until Packagist is authorized). Prime Kit's PHP >= 8.1 requirement is within WP-Kit's effective PHP >= 8.4, which the locked symfony 8 packages impose.
@@ -81,7 +83,7 @@ Out of scope:
 ## Dependencies
 
 - Prime Kit `v0.1.0` released according to the [release plan](prime-kit-php-release-plan.md). Gates G1 (audit) and G2 (license) are mandatory: WP-Kit cannot depend on an unlicensed package.
-- Any behavior changes adopted after the audit must preserve WP-Kit's existing test expectations. Otherwise they need an explicit compatibility decision, and possibly WP-Kit-side shims, before step 4.
+- Behavior at Prime Kit `4a7a388` is identical to WP-Kit, and the R1–R5 contract tests pin it. Any future contract change, such as the optional items in the release plan, must preserve WP-Kit's existing test expectations. Otherwise they need an explicit compatibility decision, and possibly WP-Kit-side shims, before step 4.
 - Owner authorization for WP-Kit PRs, and agreement from WP-Kit's own Actor, because WP-Kit has its own work orders.
 
 ## Completion
