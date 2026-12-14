@@ -33,7 +33,7 @@ Provenance, verified on 2026-12-14 by the Executor:
 - The source in PR #1 @ `3395cc3fc11915dfec7b83d4aae9f4d24152d72d` (`src/*.php` and `tests/*Test.php`) is identical, apart from the namespace, to WP-Kit main @ `3cf16fa` `src/Support/*` and `tests/Support/*`.
 - The spec cites WP-Kit PR #12 @ `5c91f9e` as its source.
 - License: MIT, prepared in PR #3 @ `18c3c07` as a delta onto PR #1. The Owner allowed open source on 2026-12-14 and the Planner selected MIT. WP-Kit and other repositories keep their own licensing.
-- Authorship of the extracted files, from `git log --follow` on WP-Kit main: in-organization accounts only (`omi` with the corporate domain, `Omi` from a local machine, and `hannagogo` for one `ArgsResolver` commit on 2026-05-01). The copyright line `Period Inc.` is inferred from the organization slug and the e-mail domain. The legal entity name needs Owner confirmation.
+- Authorship of the extracted files, from `git log --follow` on WP-Kit main: in-organization accounts only (`omi` with the corporate domain, `Omi` from a local machine, and `hannagogo` for one `ArgsResolver` commit on 2026-05-01). `LICENSE` at `18c3c07` reads `Period Inc.`, inferred from the organization slug and the e-mail domain. The Planner has proposed `Period., Inc.`, the GitHub organization display name (Codes#8, 2026-12-14). Neither spelling is a verified legal name. The Owner must confirm it before merge or tag, and a change is a one-line `LICENSE` edit on a new pinned SHA.
 
 ## Sequence
 
@@ -43,7 +43,7 @@ Provenance, verified on 2026-12-14 by the Executor:
 4. **Strict gate.** The release-blocking `release-gate` CI job (`composer validate --strict` plus a `LICENSE` check, run on tag push) was added at `4a7a388`. It must pass once G2 is resolved.
 5. **Documentation reconciliation.** Promote or retain the `docs/php-realization-spec.md` status according to the audit outcome. Record evidence in the PR or release notes rather than in normative documents. Update the backlog.
 6. **Merge.** The Owner or an authorized reviewer merges PR #1. CI must pass on PHP 8.1–8.5 at the merge commit.
-7. **Tag and release.** Create the annotated tag `v0.1.0` on the merged main commit, with a GitHub Release whose notes include the evidence links. This step requires explicit Owner authorization to publish.
+7. **Tag and release.** The `release-gate` job only detects a problem after a tag already exists. So first dispatch `release-gate` (`workflow_dispatch`) on the merged main commit and require a green run, and confirm G6 again. Only then create the annotated tag `v0.1.0` on that same commit, with a GitHub Release whose notes include the evidence links. This step requires explicit Owner authorization to publish.
 8. **Adoption follow-up.** Re-pin the Terminology-Core and Calendar-Core pilots from the commit SHA to the tag and re-run their CI. Then update the Codes revision-pinned projection. WP-Kit adapter work follows the [WP-Kit compatibility plan](wp-kit-compatibility-plan.md).
 
 ## Gates
@@ -52,8 +52,8 @@ Every gate must be satisfied with recorded evidence before step 7.
 
 | Gate | Evidence required | State 2026-12-14 |
 |---|---|---|
-| G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | B: REVISE @ `3395cc3` (R1–R6, no BLOCK). Executor addressed R1–R6 at `4a7a388`; **B re-evaluation pending** |
-| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Direction decided (open source; MIT selected by Planner). Prepared in PR #3 @ `18c3c07`. **Open: Owner confirmation of the holder name, and B's review** |
+| G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | **Met for the implementation:** B ACCEPT on PR #1 @ `4a7a388` (R1–R6 closed) and on the MIT delta PR #3 @ `18c3c07`. Any later head needs a B re-check |
+| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Open source decided by the Owner, and MIT selected by the Planner. `LICENSE` and SPDX are in PR #3 @ `18c3c07`, which **B accepted**. **Open: Owner confirmation of the holder's legal name** |
 | G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | Job added at `4a7a388`. At `18c3c07`, local `composer validate --strict` returns rc=0 and every CI run uses `--strict`. `release-gate` cannot be dispatched until the workflow is on main |
 | G4 Runtime matrix | CI success on PHP 8.1–8.5 at the release commit: smoke, PHPUnit, lint and example | Met at `4a7a388` (run 49175321715: 13 smoke checks and 104 tests / 138 assertions on each version). Re-run at the release commit |
 | G5 Third-party assets | No bundled third-party code or assets; dev-only PHPUnit | Confirmed by B @ `3395cc3`; `src` unchanged at `4a7a388` |
