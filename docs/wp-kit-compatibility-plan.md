@@ -50,15 +50,17 @@ Out of scope:
    ```php
    <?php
    declare(strict_types=1);
-   foreach (['ArgsResolver', 'ArrayUtil', 'ImageUtil', 'TemplateFormatter', 'Value'] as $name) {
-       $legacy = 'Period\\WpKit\\Support\\' . $name;
-       if (!class_exists($legacy, false)) {
-           class_alias('Period\\PrimeKit\\' . $name, $legacy);
+   (static function (): void {
+       foreach (['ArgsResolver', 'ArrayUtil', 'ImageUtil', 'TemplateFormatter', 'Value'] as $name) {
+           $legacy = 'Period\\WpKit\\Support\\' . $name;
+           if (!class_exists($legacy, false)) {
+               class_alias('Period\\PrimeKit\\' . $name, $legacy);
+           }
        }
-   }
+   })();
    ```
 
-   WP-Kit `composer.json` lists that file under `autoload.files`. Each of the five legacy files, such as `src/Support/ArrayUtil.php`, keeps its path and contains only `require_once __DIR__ . '/prime-kit-aliases.php';`. That way direct `require_once` callers like `bootstrap.php` keep working, and the guard prevents a double declaration.
+   The static closure keeps `$name` and `$legacy` out of the including scope (B's non-blocking note on `e835fbc`). WP-Kit `composer.json` lists that file under `autoload.files`. Each of the five legacy files, such as `src/Support/ArrayUtil.php`, keeps its path and contains only `require_once __DIR__ . '/prime-kit-aliases.php';`. That way direct `require_once` callers like `bootstrap.php` keep working, and the guard prevents a double declaration.
 
    **Why not one-line alias files:** Composer's `--classmap-authoritative` (`-a`) builds its classmap from class *declarations*. A file that only calls `class_alias` declares nothing, so under `-a` the legacy names do not exist, and `WordPress\TemplateFormatter` (which extends `Support\TemplateFormatter`) fails fatally. B reported this as P1 and the Executor reproduced it. An `autoload.files` entry is loaded on every `vendor/autoload.php` include, whatever the autoloader optimization. The cost is that all five Prime Kit classes load eagerly, which is negligible for five small classes.
 
