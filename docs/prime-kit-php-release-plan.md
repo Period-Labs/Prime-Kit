@@ -33,25 +33,25 @@ Provenance, verified on 2026-12-14 by the Executor:
 - The source in PR #1 @ `3395cc3fc11915dfec7b83d4aae9f4d24152d72d` (`src/*.php` and `tests/*Test.php`) is identical, apart from the namespace, to WP-Kit main @ `3cf16fa` `src/Support/*` and `tests/Support/*`.
 - The spec cites WP-Kit PR #12 @ `5c91f9e` as its source.
 - License: MIT, prepared in PR #3 @ `18c3c07` as a delta onto PR #1. The Owner allowed open source on 2026-12-14 and the Planner selected MIT. WP-Kit and other repositories keep their own licensing.
-- Authorship of the extracted files, from `git log --follow` on WP-Kit main: in-organization accounts only (`omi` with the corporate domain, `Omi` from a local machine, and `hannagogo` for one `ArgsResolver` commit on 2026-05-01). `LICENSE` at `18c3c07` reads `Period Inc.`, inferred from the organization slug and the e-mail domain. The Planner has proposed `Period., Inc.`, the GitHub organization display name (Codes#8, 2026-12-14). Neither spelling is a verified legal name. The Owner must confirm it before merge or tag, and a change is a one-line `LICENSE` edit on a new pinned SHA.
+- Authorship of the extracted files, from `git log --follow` on WP-Kit main: in-organization accounts only (`omi` with the corporate domain, `Omi` from a local machine, and `hannagogo` for one `ArgsResolver` commit on 2026-05-01). `LICENSE` at `18c3c07` read `Period Inc.`. The Owner specified the holder spelling `Period., Inc.` (integration direction relayed on Codes#8, 2026-12-14 14:08 JST); the one-line `LICENSE` change is commit `3b97ed5` onto PR #1.
 
 ## Sequence
 
 1. **Independent audit.** Evaluator B audits PR #1 @ `3395cc3` and both Core pilots and records ACCEPT, REVISE or BLOCK with evidence. The Executor does not move the audited head during the audit.
 2. **Rework.** If the verdict is REVISE, the Executor adds commits to PR #1 that address only the findings. B re-verifies the new head.
-3. **License.** The Owner allowed open source on 2026-12-14 and the Planner selected MIT. The Executor prepared `LICENSE`, the composer SPDX field and the aligned documentation in PR #3. The Owner still has to confirm the copyright holder's legal name. B reviews the final head, including the license.
+3. **License.** The Owner allowed open source on 2026-12-14 and the Planner selected MIT. The Executor prepared `LICENSE`, the composer SPDX field and the aligned documentation in PR #3. The Owner specified the holder `Period., Inc.` (one-line `LICENSE` change `3b97ed5`). B reviews the final head, including the license.
 4. **Strict gate.** The release-blocking `release-gate` CI job (`composer validate --strict` plus a `LICENSE` check, run on tag push) was added at `4a7a388`. It must pass once G2 is resolved.
 5. **Documentation reconciliation.** Promote or retain the `docs/php-realization-spec.md` status according to the audit outcome. Record evidence in the PR or release notes rather than in normative documents. Update the backlog.
 6. **Merge.** The Owner or an authorized reviewer merges PR #1. CI must pass on PHP 8.1–8.5 at the merge commit.
 7. **Tag and release.** The `release-gate` job only detects a problem after a tag already exists. So first dispatch `release-gate` (`workflow_dispatch`) on the merged main commit and require a green run, and confirm G6 again. Only then create the annotated tag `v0.1.0` on that same commit, with a GitHub Release whose notes include the evidence links. This step requires explicit Owner authorization to publish.
 8. **Adoption follow-up.** Re-pin the Terminology-Core and Calendar-Core pilots from the commit SHA to the tag and re-run their CI. Then update the Codes revision-pinned projection. WP-Kit adapter work follows the [WP-Kit compatibility plan](wp-kit-compatibility-plan.md).
 
-### Integration packet (prepared 2026-12-14; execution requires an explicit Owner GO)
+### Integration packet (prepared 2026-12-14)
 
-Every step below needs the Owner's integration or release GO first. The Executor prepares but does not merge, tag or publish.
+The Owner gave the integration GO on 2026-12-14 (Codes#8, 14:08 JST): steps 1–5 run once B accepts the final heads. Step 6 still needs a separate release GO; no tag, GitHub Release, Packagist publication or production deployment happens under the integration GO.
 
-1. **Confirm the holder name.** The Owner confirms the copyright holder's legal name. If it differs from `LICENSE` at `18c3c07`, the Executor makes a one-line `LICENSE` commit on PR #1, then B re-checks that SHA and CI is re-run.
-2. **Merge PR #1** at its exact B-accepted head (`18c3c07`, or the SHA from step 1). Use **"Create a merge commit"**, which keeps the reviewed commits and SHAs in history; do not squash or rebase. First mark the PR ready for review. Merging PR #1 first means main gains the workflow, the realization and the core-spec PDM fix before any plan that refers to them.
+1. **Holder name.** The Owner specified `Period., Inc.`. The one-line `LICENSE` commit `3b97ed5` goes onto PR #1 by fast-forward after B accepts it, and CI is re-run.
+2. **Merge PR #1** at its exact B-accepted head (the SHA from step 1). Use **"Create a merge commit"**, which keeps the reviewed commits and SHAs in history; do not squash or rebase. First mark the PR ready for review. Merging PR #1 first means main gains the workflow, the realization and the core-spec PDM fix before any plan that refers to them.
 3. **Merge PR #2** at `e835fbc` (or a B-accepted fast-forward), also with a merge commit. This has been simulated (both merges from `3a4b50e`):
    - The merges are conflict-free in either order, and both orders give the same tree, `fafe035`.
    - On that tree, all six PDM documents are valid, `composer validate --strict` passes, the `LICENSE` file is present, and PHP 8.1–8.5 each pass 13 smoke checks and 104 tests / 138 assertions, with example md5 `46a1c740`.
@@ -82,7 +82,7 @@ Every gate must be satisfied with recorded evidence before step 7.
 | Gate | Evidence required | State 2026-12-14 |
 |---|---|---|
 | G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | **Met for the implementation:** B ACCEPT on PR #1 @ `4a7a388` (R1–R6 closed) and on the MIT delta PR #3 @ `18c3c07`. Any later head needs a B re-check |
-| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Open source decided by the Owner, and MIT selected by the Planner. `LICENSE` and SPDX are in PR #3 @ `18c3c07`, which **B accepted**. **Open: Owner confirmation of the holder's legal name** |
+| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Open source decided by the Owner, and MIT selected by the Planner. `LICENSE` and SPDX are in PR #3 @ `18c3c07`, which **B accepted**. Holder `Period., Inc.` specified by the Owner (2026-12-14) and set in `3b97ed5`; **pending B review of that SHA** |
 | G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | Job added at `4a7a388`. At `18c3c07`, local `composer validate --strict` returns rc=0 and every CI run uses `--strict`. `release-gate` cannot be dispatched until the workflow is on main |
 | G4 Runtime matrix | CI success on PHP 8.1–8.5 at the release commit: smoke, PHPUnit, lint and example | Met at the current PR #1 head `18c3c07` (run 49201205958, with `--strict`; 13 smoke checks and 104 tests / 138 assertions on each version). Met on the simulated merge tree `fafe035`. Re-run at the release commit |
 | G5 Third-party assets | No bundled third-party code or assets; dev-only PHPUnit | Confirmed by B @ `3395cc3`; `src` unchanged at `4a7a388` |

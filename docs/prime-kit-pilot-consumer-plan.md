@@ -38,11 +38,11 @@ Survey performed 2026-12-14 by the Executor. It was read-only: pattern searches 
 | Other organization PHP applications (5 private repositories: 4 Laravel, 1 plain PHP; names recorded on Period-Inc/Codes#8) | Production apps | None found | The Laravel apps use `Illuminate\Support\Arr` and native operations. A pattern search found no deep option merge, `{{ }}` formatter, aspect-ratio code or comparable duplicated helpers |
 | WP-Kit | PHP, WordPress | High (the source of the code) | The only verified existing consumer of all five operations. It is WordPress, so it does not satisfy the "non-WordPress" criterion of CU-001 by itself |
 
-Conclusion: with the current five operations, **no existing non-WordPress feature in the surveyed repositories would justify adoption.** A forced replacement would contradict native-first. The criterion therefore needs an Owner decision (see Steps).
+Conclusion: with the current five operations, **no existing non-WordPress feature in the surveyed repositories would justify adoption.** A forced replacement would contradict native-first. The Owner chose option (A) on 2026-12-14 (Codes#8, 14:08 JST): WP-Kit is the first actual consumer, and non-WordPress usage is not forced without value.
 
 ## Steps
 
-1. **Owner decision on the pilot target.** The options are:
+1. **Owner decision on the pilot target.** Decided 2026-12-14: **(A)**. Actual WP-Kit adoption is prepared after the release; WP-Kit production and licensing are not changed implicitly, and WP-Kit#13 and the adapter are tracked separately. The options were:
    - **(A) Recommended.** Treat the WP-Kit adapter (see the [compatibility plan](wp-kit-compatibility-plan.md)) as the first adoption into existing functionality. Keep the Calendar-Core and Terminology-Core PHP pilots as install-level evidence pinned to the release tag. Leave `pilot-consumer` (non-WordPress) open until a consumer with demonstrated need appears.
    - **(B)** Choose a specific non-WordPress feature where the Owner already sees duplicated logic. The Executor then repeats the survey on that feature before any change.
    - **(C) Not recommended.** Replace native calls in Calendar-Core or the Laravel apps. This adds a dependency without benefit.

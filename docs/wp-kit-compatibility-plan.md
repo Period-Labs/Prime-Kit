@@ -101,7 +101,7 @@ Out of scope:
 
 ## Dependencies
 
-- Prime Kit `v0.1.0` released according to the [release plan](prime-kit-php-release-plan.md). Gates G1 (audit) and G2 (license, MIT prepared and accepted by B, holder name pending Owner confirmation) are mandatory.
+- Prime Kit `v0.1.0` released according to the [release plan](prime-kit-php-release-plan.md). Gates G1 (audit) and G2 (license, MIT, holder `Period., Inc.` specified by the Owner) are mandatory.
 - Behavior at Prime Kit `4a7a388` is identical to WP-Kit, and the R1–R5 contract tests pin it. Any future contract change, such as the optional items in the release plan, must preserve WP-Kit's existing test expectations. Otherwise they need an explicit compatibility decision, and possibly WP-Kit-side shims, before step 4.
 - WP-Kit#13 (bootstrap path) fixed by WP-Kit's Actor before the bootstrap smoke check can pass. The rest of the adapter verification does not depend on it.
 - Owner authorization for WP-Kit PRs, and agreement from WP-Kit's own Actor, because WP-Kit has its own work orders.
