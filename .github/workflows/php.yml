@@ -21,14 +21,13 @@ jobs:
           php-version: ${{ matrix.php }}
           tools: composer
           coverage: none
-      # Preview metadata check; the strict (license) gate is the release-gate job below.
-      - run: composer validate
+      - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist
       - run: find src tests examples -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: composer test
       - run: php examples/operations.php
 
-  # Release gate: a tag cannot pass CI until the Owner-decided license is declared.
+  # Release gate: a tag cannot pass CI without strict metadata and a LICENSE file.
   # It also runs on manual dispatch to check release readiness without tagging.
   release-gate:
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
@@ -43,4 +42,4 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - name: License file present
-        run: test -f LICENSE || test -f LICENSE.md || { echo '::error::LICENSE file missing (Owner decision pending)'; exit 1; }
+        run: test -f LICENSE || test -f LICENSE.md || { echo '::error::LICENSE file missing'; exit 1; }

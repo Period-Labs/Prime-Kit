@@ -2,6 +2,7 @@
   "name": "period/prime-kit",
   "description": "PHP realization of Prime Kit reusable capabilities",
   "type": "library",
+  "license": "MIT",
   "require": {
     "php": ">=8.1"
   },

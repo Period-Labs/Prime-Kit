@@ -18,7 +18,7 @@ composer test
 php examples/operations.php
 ```
 
-The example shows configuration composition, explicit null versus missing values, integer-zero preservation, image ratio and plain-text formatting. See [PHP candidate contracts](docs/php-realization-spec.md) before use. No stable release or cross-language conformance claim yet; licensing and independent acceptance remain pending.
+The example shows configuration composition, explicit null versus missing values, integer-zero preservation, image ratio and plain-text formatting. See [PHP candidate contracts](docs/php-realization-spec.md) before use. No stable release or cross-language conformance claim yet; independent acceptance remains pending.
 
 ## Documentation
 
@@ -29,4 +29,4 @@ The example shows configuration composition, explicit null versus missing values
 
 ## Publication
 
-Publicly readable; maintained by authorized collaborators. External contribution intake is not currently offered. Public visibility does not itself grant a software license.
+Licensed under the [MIT License](LICENSE). Maintained by authorized collaborators; external contribution intake is not currently offered.

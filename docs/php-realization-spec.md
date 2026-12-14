@@ -22,7 +22,7 @@ Expose the first candidate operations as an independent Composer library without
 
 ## Scope
 
-PHP 8.1+; five candidate classes. Provenance: [WP-Kit extraction PR #12](https://github.com/Period-Labs/WP-Kit/pull/12), revision `5c91f9eedab44f85cbd158c7d59efe24e0d1dfaf`, directory `packages/custom-utility-php`. Source and existing tests are retained with namespace changes. License and independent acceptance remain pending; no tagged release.
+PHP 8.1+; five candidate classes. Provenance: [WP-Kit extraction PR #12](https://github.com/Period-Labs/WP-Kit/pull/12), revision `5c91f9eedab44f85cbd158c7d59efe24e0d1dfaf`, directory `packages/custom-utility-php`. Source and existing tests are retained with namespace changes. The extracted code is first-party: its authors are in-organization accounts (see the release plan), and no third-party code is included. It is licensed under MIT, following the Owner's open-source direction of 2026-12-14 with MIT selected by the Planner. Independent acceptance remains pending; no tagged release.
 
 ## Requirements
 
