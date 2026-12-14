@@ -32,13 +32,14 @@ Provenance, verified on 2026-12-14 by the Executor:
 
 - The source in PR #1 @ `3395cc3fc11915dfec7b83d4aae9f4d24152d72d` (`src/*.php` and `tests/*Test.php`) is identical, apart from the namespace, to WP-Kit main @ `3cf16fa` `src/Support/*` and `tests/Support/*`.
 - The spec cites WP-Kit PR #12 @ `5c91f9e` as its source.
-- Neither repository currently declares a license.
+- License: MIT, prepared in PR #3 @ `18c3c07` as a delta onto PR #1. The Owner allowed open source on 2026-12-14 and the Planner selected MIT. WP-Kit and other repositories keep their own licensing.
+- Authorship of the extracted files, from `git log --follow` on WP-Kit main: in-organization accounts only (`omi` with the corporate domain, `Omi` from a local machine, and `hannagogo` for one `ArgsResolver` commit on 2026-05-01). The copyright line `Period Inc.` is inferred from the organization slug and the e-mail domain. The legal entity name needs Owner confirmation.
 
 ## Sequence
 
 1. **Independent audit.** Evaluator B audits PR #1 @ `3395cc3` and both Core pilots and records ACCEPT, REVISE or BLOCK with evidence. The Executor does not move the audited head during the audit.
 2. **Rework.** If the verdict is REVISE, the Executor adds commits to PR #1 that address only the findings. B re-verifies the new head.
-3. **License decision.** The Owner decides the license; the Executor does not choose one. After the decision, the Executor adds `LICENSE`, the composer `license` field and provenance and copyright notices, then confirms with the WP-Kit rights holder that relicensing the extracted code is permitted.
+3. **License.** The Owner allowed open source on 2026-12-14 and the Planner selected MIT. The Executor prepared `LICENSE`, the composer SPDX field and the aligned documentation in PR #3. The Owner still has to confirm the copyright holder's legal name. B reviews the final head, including the license.
 4. **Strict gate.** The release-blocking `release-gate` CI job (`composer validate --strict` plus a `LICENSE` check, run on tag push) was added at `4a7a388`. It must pass once G2 is resolved.
 5. **Documentation reconciliation.** Promote or retain the `docs/php-realization-spec.md` status according to the audit outcome. Record evidence in the PR or release notes rather than in normative documents. Update the backlog.
 6. **Merge.** The Owner or an authorized reviewer merges PR #1. CI must pass on PHP 8.1–8.5 at the merge commit.
@@ -52,16 +53,18 @@ Every gate must be satisfied with recorded evidence before step 7.
 | Gate | Evidence required | State 2026-12-14 |
 |---|---|---|
 | G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | B: REVISE @ `3395cc3` (R1–R6, no BLOCK). Executor addressed R1–R6 at `4a7a388`; **B re-evaluation pending** |
-| G2 License | Owner decision; `LICENSE` file; composer `license`; WP-Kit relicensing permission | **Pending (Owner).** B confirmed the source is first-party with no third-party obligation |
-| G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | Job added at `4a7a388`. Expected to fail until G2: local `--strict` returns rc=1 on the license warning only. It cannot be dispatched on GitHub until the workflow is on main |
+| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Direction decided (open source; MIT selected by Planner). Prepared in PR #3 @ `18c3c07`. **Open: Owner confirmation of the holder name, and B's review** |
+| G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | Job added at `4a7a388`. At `18c3c07`, local `composer validate --strict` returns rc=0 and every CI run uses `--strict`. `release-gate` cannot be dispatched until the workflow is on main |
 | G4 Runtime matrix | CI success on PHP 8.1–8.5 at the release commit: smoke, PHPUnit, lint and example | Met at `4a7a388` (run 49175321715: 13 smoke checks and 104 tests / 138 assertions on each version). Re-run at the release commit |
 | G5 Third-party assets | No bundled third-party code or assets; dev-only PHPUnit | Confirmed by B @ `3395cc3`; `src` unchanged at `4a7a388` |
-| G6 Name collision | No conflicting `period/prime-kit` on Packagist and no confusing `Period\PrimeKit` namespace | Not yet checked |
+| G6 Name collision | No conflicting `period/prime-kit` on Packagist and no confusing `Period\PrimeKit` namespace | Checked 2026-12-14: `period/prime-kit` is not registered (Packagist p2 returns 404), and the `period` vendor has no packages, so the vendor is not yet claimed. An unrelated vendor `prime-kit` (`prime-kit/boost-guidelines-skills`) exists: different vendor and namespace, so no package collision, but there is brand similarity. Packagist publication and claiming the vendor need separate authorization |
 | G7 Pilot consumers | Non-WP consumer CI green against the release ref | B: preview evidence only (Terminology `4b4e3e3` 4/4, Calendar `a565d5e` 5/5). `pilot-consumer` stays open until real Core adoption and the pilots are re-pinned to the tag |
 | G8 Public hygiene | No credentials, private data or internal-only records in the tree or history | B found none @ `3395cc3`; re-check at the release commit |
 | G9 Documentation | PDM front matter valid; spec, backlog and README do not over-claim | All PR #1 documents validate locally with the PDM toolchain @ `fad407e` (the core-spec empty-Requirements failure is fixed at `4a7a388`). PDM is a private repository, so the public CI cannot run it; the evidence is local |
 
 ### Contract decisions pending (Owner)
+
+On 2026-12-14 the Owner authorized none of the behavior-changing candidates below. They stay open.
 
 R1–R5 were resolved by documenting and testing the existing behavior, with no behavior change. These optional contract changes stay open and would each need a WP-Kit compatibility note:
 
