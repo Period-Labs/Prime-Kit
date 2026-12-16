@@ -6,7 +6,7 @@ slug: prime-kit-backlog
 type: planning.backlog
 status: active
 created_at: 2026-12-13
-updated_at: 2026-12-13
+updated_at: 2026-12-16
 owners:
   - period-labs
 relations: 
@@ -25,13 +25,13 @@ Maintain the canonical collection of pending development work. Items record inte
 ```yaml
 items:
   - item_id: extract-php
-    status: accepted
+    status: completed
     title: Extract and independently review the first PHP realization
   - item_id: define-contracts
     status: accepted
     title: Establish contracts and shared conformance fixtures for initial capabilities
   - item_id: release-php
-    status: accepted
+    status: completed
     title: Confirm licensing and publish a verified initial PHP package
   - item_id: pilot-consumer
     status: accepted
