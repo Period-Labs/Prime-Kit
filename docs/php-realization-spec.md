@@ -4,9 +4,9 @@ id: prime-kit-php-realization
 name: Prime Kit PHP Realization
 slug: prime-kit-php-realization
 type: specification.core
-status: draft
+status: active
 created_at: 2026-12-13
-updated_at: 2026-12-14
+updated_at: 2026-12-16
 owners:
   - period-labs
 relations:
@@ -18,11 +18,11 @@ relations:
 
 ## Purpose
 
-Expose the first candidate operations as an independent Composer library without WordPress dependencies. This draft records observed PHP semantics, not a language-independent guarantee or stable release.
+Expose the first candidate operations as an independent Composer library without WordPress dependencies. This specification records observed PHP semantics for the pre-1.0 release `v0.1.0`, not a language-independent guarantee or a stable 1.0 contract.
 
 ## Scope
 
-PHP 8.1+; five candidate classes. Provenance: [WP-Kit extraction PR #12](https://github.com/Period-Labs/WP-Kit/pull/12), revision `5c91f9eedab44f85cbd158c7d59efe24e0d1dfaf`, directory `packages/custom-utility-php`. Source and existing tests are retained with namespace changes. The extracted code is first-party: its authors are in-organization accounts (see the release plan), and no third-party code is included. It is licensed under MIT, following the Owner's open-source direction of 2026-12-14 with MIT selected by the Planner. Independent acceptance remains pending; no tagged release.
+PHP 8.1+; five candidate classes. Provenance: [WP-Kit extraction PR #12](https://github.com/Period-Labs/WP-Kit/pull/12), revision `5c91f9eedab44f85cbd158c7d59efe24e0d1dfaf`, directory `packages/custom-utility-php`. Source and existing tests are retained with namespace changes. The extracted code is first-party: its authors are in-organization accounts (see the release plan), and no third-party code is included. It is licensed under MIT, following the Owner's open-source direction of 2026-12-14 with MIT selected by the Planner. The implementation was independently accepted and released as `v0.1.0` (`3045a7c`).
 
 ## Requirements
 
