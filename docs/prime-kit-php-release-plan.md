@@ -6,7 +6,7 @@ slug: prime-kit-php-release-plan
 type: planning.release-plan
 status: draft
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-16
 owners:
   - period-labs
 relations:
@@ -48,13 +48,17 @@ Provenance, verified on 2026-12-14 by the Executor:
 
 ### Integration packet (prepared 2026-12-14)
 
-The Owner gave the integration GO on 2026-12-14 (Codes#8, 14:08 JST): steps 1–5 run once B accepts the final heads. Step 6 still needs a separate release GO; no tag, GitHub Release, Packagist publication or production deployment happens under the integration GO.
+**Integration record (2026-12-15, steps 1–5 executed).** PR #1 merged at head `3b97ed5` as merge commit `3a1d84cc86f9c0f41178ea29a35eab2b160525c9`; PR #2 merged at head `2b1f47f` as merge commit `3045a7cbf242304134c7b019e66092c8fdf53ed6` (tree `57affc1`). The reviewed SHAs `18c3c07`, `3b97ed5`, `e835fbc`, `d9ab9f9` and `2b1f47f` are ancestors of main. Main push CI 49449103085 and the pre-tag dispatch 49449166938 (including `release-gate`) are green. G6 re-checked: Packagist p2 404, `period` vendor empty. B verified the result independently ([verification](https://github.com/Period-Labs/Prime-Kit/pull/2#issuecomment-7721515103)).
+
+**Release record (2026-12-16, step 6 executed).** The Owner gave the release GO on 2026-12-15 (Codes#8, 11:57 JST). Annotated tag `v0.1.0` (tag object `2baaa202e88a85666635b42677c35b9dfdd0447a`) points to `3045a7cbf242304134c7b019e66092c8fdf53ed6`. Tag CI run 49769230804 passed on PHP 8.1–8.5, including `release-gate`, before the [GitHub Release](https://github.com/Period-Labs/Prime-Kit/releases/tag/v0.1.0) was published. B verified the tag target, CI, release contents and a clean install. The package is not on Packagist; publication needs its own GO. The follow-ups in step 7 are tracked there and are not all complete.
+
+The Owner gave the integration GO on 2026-12-14 (Codes#8, 14:08 JST): steps 1–5 run once B accepts the final heads. Step 6 needed a separate release GO, given on 2026-12-15. Neither GO covers Packagist publication or production deployment.
 
 1. **Holder name.** The Owner specified `Period., Inc.`. The one-line `LICENSE` commit `3b97ed5` goes onto PR #1 by fast-forward after B accepts it, and CI is re-run.
 2. **Merge PR #1** at its exact B-accepted head (the SHA from step 1). Use **"Create a merge commit"**, which keeps the reviewed commits and SHAs in history; do not squash or rebase. First mark the PR ready for review. Merging PR #1 first means main gains the workflow, the realization and the core-spec PDM fix before any plan that refers to them.
-3. **Merge PR #2** at `e835fbc` (or a B-accepted fast-forward), also with a merge commit. This has been simulated (both merges from `3a4b50e`):
-   - The merges are conflict-free in either order, and both orders give the same tree, `fafe035`.
-   - On that tree, all six PDM documents are valid, `composer validate --strict` passes, the `LICENSE` file is present, and PHP 8.1–8.5 each pass 13 smoke checks and 104 tests / 138 assertions, with example md5 `46a1c740`.
+3. **Merge PR #2** at its exact B-accepted head `2b1f47f`, also with a merge commit. This was simulated beforehand (both merges from `3a4b50e`):
+   - The merges of the final heads (`3b97ed5`, `2b1f47f`) are conflict-free in either order, and both orders give the same tree, `57affc1` (independently reproduced by B).
+   - On that tree, all seven PDM documents are valid, `composer validate --strict` passes, the `LICENSE` file is present, and PHP 8.1–8.5 each pass 13 smoke checks and 104 tests / 138 assertions, with example md5 `46a1c740`.
 4. **Check CI on main.** The push CI on the final merge commit must be green on PHP 8.1–8.5. Record its run ID under G4.
 5. **Run the pre-tag gate on that same commit**, without tagging yet:
    - Run `gh workflow run php.yml --ref main` and require `test (8.1–8.5)` and `release-gate` to be green on the merge commit.
@@ -79,17 +83,17 @@ Rollback for steps 2–3: revert the merge commit(s) on main. Nothing is publish
 
 Every gate must be satisfied with recorded evidence before step 7.
 
-| Gate | Evidence required | State 2026-12-14 |
+| Gate | Evidence required | State 2026-12-16 |
 |---|---|---|
-| G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | **Met for the implementation:** B ACCEPT on PR #1 @ `4a7a388` (R1–R6 closed) and on the MIT delta PR #3 @ `18c3c07`. Any later head needs a B re-check |
-| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Open source decided by the Owner, and MIT selected by the Planner. `LICENSE` and SPDX are in PR #3 @ `18c3c07`, which **B accepted**. Holder `Period., Inc.` specified by the Owner (2026-12-14) and set in `3b97ed5`; **pending B review of that SHA** |
-| G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | Job added at `4a7a388`. At `18c3c07`, local `composer validate --strict` returns rc=0 and every CI run uses `--strict`. `release-gate` cannot be dispatched until the workflow is on main |
-| G4 Runtime matrix | CI success on PHP 8.1–8.5 at the release commit: smoke, PHPUnit, lint and example | Met at the current PR #1 head `18c3c07` (run 49201205958, with `--strict`; 13 smoke checks and 104 tests / 138 assertions on each version). Met on the simulated merge tree `fafe035`. Re-run at the release commit |
+| G1 Independent audit | B verdict ACCEPT, or REVISE resolved and re-verified, recorded on PR #1 | **Met for the implementation:** B ACCEPT on PR #1 @ `4a7a388` (R1–R6 closed), on the MIT delta PR #3 @ `18c3c07`, and on the final heads `3b97ed5` (PR #5) and `2b1f47f` (PR #6, with PR #4 `d9ab9f9`). B independently verified the integration merge commits ([verification](https://github.com/Period-Labs/Prime-Kit/pull/2#issuecomment-7721515103)) |
+| G2 License | Owner decision; `LICENSE` file; composer `license`; copyright holder confirmed | Open source decided by the Owner, and MIT selected by the Planner. `LICENSE` and SPDX are in PR #3 @ `18c3c07`, which **B accepted**. Holder `Period., Inc.` specified by the Owner (2026-12-14), set in `3b97ed5` and **accepted by B**; on main @ `3045a7c` |
+| G3 Strict metadata | `composer validate --strict` and the `LICENSE` check pass in the CI `release-gate` job (tag or manual dispatch) | **Met** @ `3045a7c`: `release-gate` succeeded in the pre-tag dispatch (run 49449166938) and on the `v0.1.0` tag push (run 49769230804) |
+| G4 Runtime matrix | CI success on PHP 8.1–8.5 at the release commit: smoke, PHPUnit, lint and example | **Met** @ `3045a7c` (tree `57affc1`): PHP 8.1–8.5 succeeded in the main push run 49449103085, the dispatch run 49449166938 and the `v0.1.0` tag run 49769230804 |
 | G5 Third-party assets | No bundled third-party code or assets; dev-only PHPUnit | Confirmed by B @ `3395cc3`; `src` unchanged at `4a7a388` |
-| G6 Name collision | No conflicting `period/prime-kit` on Packagist and no confusing `Period\PrimeKit` namespace | Checked 2026-12-14: `period/prime-kit` is not registered (Packagist p2 returns 404), and the `period` vendor has no packages, so the vendor is not yet claimed. An unrelated vendor `prime-kit` (`prime-kit/boost-guidelines-skills`) exists: different vendor and namespace, so no package collision, but there is brand similarity. Packagist publication and claiming the vendor need separate authorization |
-| G7 Pilot consumers | Non-WP consumer CI green against the release ref; real adoption tracked separately | Install-level pilots: B accepted them as preview evidence (Terminology `4b4e3e3` 4/4, Calendar `a565d5e` 5/5); re-pin to the tag after the release. Real adoption (`pilot-consumer`) is **not a release blocker**; it is tracked in the [pilot-consumer plan](prime-kit-pilot-consumer-plan.md), and its target needs an Owner decision |
-| G8 Public hygiene | No credentials, private data or internal-only records in the tree or history | B found none @ `3395cc3`; re-check at the release commit |
-| G9 Documentation | PDM front matter valid; spec, backlog and README do not over-claim | All PR #1 documents validate locally with the PDM toolchain @ `fad407e` (the core-spec empty-Requirements failure is fixed at `4a7a388`). PDM is a private repository, so the public CI cannot run it; the evidence is local |
+| G6 Name collision | No conflicting `period/prime-kit` on Packagist and no confusing `Period\PrimeKit` namespace | Checked 2026-12-14 and again at the release on 2026-12-16: `period/prime-kit` is not registered (Packagist p2 returns 404), and the `period` vendor has no packages, so the vendor is not yet claimed. An unrelated vendor `prime-kit` (`prime-kit/boost-guidelines-skills`) exists: different vendor and namespace, so no package collision, but there is brand similarity. Packagist publication and claiming the vendor need separate authorization |
+| G7 Pilot consumers | Non-WP consumer CI green against the release ref; real adoption tracked separately | Install-level pilots: B accepted them as preview evidence (Terminology `4b4e3e3` 4/4, Calendar `a565d5e` 5/5); re-pinning them to `v0.1.0` is still to be done. Real adoption (`pilot-consumer`) is **not a release blocker**; it is tracked in the [pilot-consumer plan](prime-kit-pilot-consumer-plan.md). The Owner chose option (A) on 2026-12-14: WP-Kit is the first actual consumer |
+| G8 Public hygiene | No credentials, private data or internal-only records in the tree or history | B found none @ `3395cc3`. Executor re-check on main @ `3045a7c` (2026-12-15): no credential, private-key or private-address pattern found. B's scan of the full history of main also found none ([verification](https://github.com/Period-Labs/Prime-Kit/pull/2#issuecomment-7721515103)) |
+| G9 Documentation | PDM front matter valid; spec, backlog and README do not over-claim | All PR #1 documents validate locally with the PDM toolchain @ `fad407e` (the core-spec empty-Requirements failure is fixed at `4a7a388`); 7/7 valid on main @ `3045a7c`. PDM is a private repository, so the public CI cannot run it; the evidence is local |
 
 ### Contract decisions pending (Owner)
 
