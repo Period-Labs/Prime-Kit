@@ -6,7 +6,7 @@ slug: prime-kit-packagist-publication-plan
 type: planning.plan
 status: draft
 created_at: 2026-12-16
-updated_at: 2026-12-16
+updated_at: 2026-12-17
 owners:
   - period-labs
 relations:
@@ -18,7 +18,15 @@ relations:
 
 # Packagist Publication Plan
 
-Preparation only. The Owner approved this preparation on 2026-12-15 (Period-Inc/Codes#8). Submitting the package, creating an account or API token, and configuring a webhook each wait for a separate, explicit publication GO.
+**Publication record.** The Owner gave the publication GO on 2026-12-16 (Period-Inc/Codes#8, 23:00 JST), and `period/prime-kit` `v0.1.0` was [published on Packagist](https://packagist.org/packages/period/prime-kit) on 2026-12-16 at 15:42 UTC. The Executor and B each verified that source and dist reference `3045a7cbf242304134c7b019e66092c8fdf53ed6`, that the license is MIT, and that a clean install without a `repositories` entry works.
+
+Still open on 2026-12-17:
+
+- Automatic updates are not set up: Packagist says so, and the repository has no webhook.
+- Only one maintainer is listed.
+- Two-factor authentication and organization control of the account are not publicly visible, so the account owner must confirm them.
+
+The readiness table and steps below describe the state before publication.
 
 ## Objective
 
@@ -40,7 +48,7 @@ Readiness checked on 2026-12-16:
 | Installation | A clean project installs `0.1.0` from the VCS repository, and the lock file references the tagged commit |
 | Webhook | The repository has none |
 
-**Effect on WP-Kit:** Composer reads `repositories` only from the root project. Until `period/prime-kit` is on Packagist, every project that installs a WP-Kit version depending on it must add the Prime Kit VCS repository to its own `composer.json`, or dependency resolution fails.
+**Effect on WP-Kit (resolved by the publication):** Composer reads `repositories` only from the root project. Until `period/prime-kit` is on Packagist, every project that installs a WP-Kit version depending on it must add the Prime Kit VCS repository to its own `composer.json`, or dependency resolution fails.
 
 Out of scope: a new version, changes to `v0.1.0`, and publication of WP-Kit.
 
