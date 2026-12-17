@@ -48,11 +48,15 @@ PR #15 replaces five class bodies with aliases to Prime Kit. Without Composer, a
 | The five `Support` classes | Do not load |
 | `Application`, `pwk()`, `Infrastructure\Shortcode\ButtonShortcode` | Fail, because `Application` creates an `ArgsResolver` |
 | `WordPress\TemplateFormatter` | Does not load, because its parent is missing |
-| `WordPress\ImageTagRenderer`, `WordPress\StartHtmlRenderer` | Load, but fail when `render()` uses the moved class |
+| `WordPress\ImageTagRenderer`, and its subclass `WordPress\ImageRenderer` | Load, but `render()` fails |
+| `WordPress\StartHtmlRenderer`, and `WordPress\DocumentRenderer`, which uses it | Load, but `render()` fails |
+| `WordPress\ShortcodeRegistrar` | Loads, but its `[document]` shortcode fails; `[title]` and `[site_name]` work |
 | `WordPress\ThemeResolution\*` | Works |
 | `src/Legacy/*`, including the WPCF plugin | Unchanged; it does not refer to any namespaced WP-Kit class |
 
-This plan calls the first four rows the **affected classes**. `pwk()` also needs `bootstrap.php`, which already fails because of [WP-Kit#13](https://github.com/Period-Labs/WP-Kit/issues/13).
+This plan calls every class in the rows above `ThemeResolution` an **affected class**. The list comes from following class references through all 210 classes in `src/` outside `Legacy` at `3cf16fa`, and B's separate check found the same classes. It is valid only for that revision: for any other WP-Kit revision, or a class that is not listed, check for indirect use of the five `Support` classes before calling a site unaffected.
+
+`pwk()` also needs `bootstrap.php`, which already fails because of [WP-Kit#13](https://github.com/Period-Labs/WP-Kit/issues/13).
 
 Merging PR #15 does not change an existing site by itself. A site is affected when its WP-Kit copy is updated.
 
@@ -71,16 +75,27 @@ Coverage: the tips of all branches (1,840) in the 69 non-empty repositories mirr
 
 For the site in group (a), the Executor ran its own loader file with stubbed WordPress functions, and its repository's own theme-bridge test, against `3cf16fa` and `2724050` on PHP 8.4 and 8.5. The results were identical, and no `Support` or Prime Kit class was loaded.
 
-**Not covered:** live servers, databases, other workstations, and code that is in no accessible repository. An operator can check a server with these read-only commands, run in the WordPress root:
+**Not covered:** live servers, databases, other workstations, and code that is in no accessible repository. An operator can check a server with these read-only commands, run in the WordPress root. They follow symlinks, which is needed when, for example, `wp-content/mu-plugins` is a symlink:
 
 ```sh
 # WP-Kit copies
-find . -path '*/src/Support/ArgsResolver.php'
+find -L . -path '*/src/Support/ArgsResolver.php'
 # Code that uses WP-Kit; ignore matches inside the copies found above
-grep -rnE 'Period\\+WpKit|pwk\(' --include='*.php' .
+grep -RnE 'Period\\+WpKit|pwk\(' --include='*.php' .
 ```
 
-A site is in group (b) if a match outside the WP-Kit copy uses an affected class.
+Then check outside the WordPress root, because a site can load WP-Kit from any path:
+
+- Read the paths in the loader code that `grep` finds, and any constant they use. `wp-config.php` can be one level above the WordPress root.
+- Run the `find` command in those locations and in any other directory where the server keeps shared code.
+
+Record for each site: the directories searched, any permission errors, the WP-Kit revision and path, the classes used, and the group.
+
+- **Group (b):** WP-Kit is placed directly, and code outside the WP-Kit copy uses an affected class.
+- **Group (a):** WP-Kit is placed directly, and every class used has been checked and is unaffected.
+- **Group (c):** WP-Kit is loaded only through Composer's `vendor/autoload.php`.
+- **Not used:** both commands find nothing, the locations outside the WordPress root were also searched, and nothing was unreadable. An empty result alone is not enough.
+- **Unconfirmed:** anything else.
 
 ### Options compared
 
@@ -140,7 +155,7 @@ Further limits: the classes are not instances of the `Period\PrimeKit` classes w
 
 ### Evidence
 
-Run on PHP 8.4 and 8.5 with the same results. "Works" means that all affected classes load and sample calls, including both `render()` methods, succeed.
+Run on PHP 8.4 and 8.5 with the same results. "Works" means that all affected classes load and sample calls, including every `render()` method and the `[document]` shortcode, succeed.
 
 | Scenario, unmodified PR #15 `2724050` | Result |
 |---|---|
@@ -151,7 +166,7 @@ Run on PHP 8.4 and 8.5 with the same results. "Works" means that all affected cl
 | Composer first, then option F and the five legacy files | works |
 | Option F, but a different Prime Kit is already loaded | uses the other version; calls it does not support fail |
 
-`3cf16fa` with the WP-Kit loader only works. B independently confirmed option F with the five classes, `Application` and `WordPress\TemplateFormatter`.
+`3cf16fa` with the WP-Kit loader only works. B independently confirmed option F for all affected classes. On a test directory with a symlinked `mu-plugins`, the commands above found the WP-Kit copy and the loader; the same commands without `-L` and `-R` found neither.
 
 For option A, a local prototype that has not been pushed was updated with the whole-file drift test. The test now catches a removed `declare(strict_types=1)`, an added namespaced `array_keys()`, and `===` changed to `==`. It runs on its own (10 tests). The full suite gives 1405 tests, 2077 assertions and only the failure that WP-Kit main already has.
 
@@ -162,10 +177,10 @@ Not tested: a real WordPress site. Options B to E were assessed by design only.
 The inventory comes before the choice of option.
 
 1. **Repository inventory.** Done; see above.
-2. **Live-server inventory.** The Owner or site operators run the read-only check, or confirm the list of sites, and record the group of each site on Codes#8. Until then, direct-placement sites stay on `3cf16fa`.
+2. **Live-server inventory.** The Owner or site operators run the read-only check and record the result for each site on Codes#8. A site marked unconfirmed counts as open. Until then, direct-placement sites stay on `3cf16fa`.
 3. **Design audit.** B audits this revision.
 4. **Choice by the Owner, based on the inventory.**
-   - No site in group (b): use PR #15 unmodified. No duplicate code and no site change.
+   - No site in group (b) and none unconfirmed: use PR #15 unmodified. No duplicate code and no site change.
    - Sites in group (b) whose loader can be changed: option F for those sites.
    - Sites in group (b) whose loader cannot be changed: keep them on `3cf16fa`, or approve option A as an exception.
 5. **Documentation.** Propose a WP-Kit README note about option F in a separate pull request, so the audited head `2724050` does not change.
