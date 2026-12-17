@@ -6,7 +6,7 @@ slug: wp-kit-adapter-implementation-plan
 type: planning.plan
 status: draft
 created_at: 2026-12-15
-updated_at: 2026-12-16
+updated_at: 2026-12-17
 owners:
   - period-labs
 relations:
@@ -55,7 +55,7 @@ Out of scope: `src/WordPress/*` (unchanged), other `Support` classes, `bootstrap
    - **Met:** Prime Kit `v0.1.0` is tagged under a release GO (the adapter pins a tag, not a branch).
    - **Met:** the Owner authorizes an isolated WP-Kit branch for this change set (c7721745441).
    - **Met:** B accepted this plan at `5d3e8ae`, with conditions C1–C3.
-   - **Open (C1):** WP-Kit's Actor agrees, because WP-Kit has its own work orders. An explicit Owner waiver can replace the agreement.
+   - **Waived (C1):** the Owner waived the WP-Kit Actor's agreement on 2026-12-16 for the draft PR only. The result is [WP-Kit PR #15](https://github.com/Period-Labs/WP-Kit/pull/15).
    - **Met:** the Owner has ruled out implicit license changes (c7721745441). The licensing interaction is: WP-Kit has no declared license and would depend on an MIT package. Adding the dependency does not change WP-Kit's license, and the MIT notice ships with the package in `vendor/`. No implicit WP-Kit license change is made.
 2. **Baseline.** On the exact WP-Kit main commit the branch is cut from, run the full suite in PHP 8.4 and 8.5 under default, `-o` and `-a` autoloading, and record counts. At `3cf16fa`, the baseline is 1382 tests with 1 pre-existing failure (`ThemeResolutionRuntimeTest`). The container user changes the other counts: 2038 assertions and 0 skipped as a normal user, or 2036 assertions and 1 skipped as root, because `HtaccessWriterTest::testFailureWhenFileNotWritable` skips itself for root. Use the same user before and after, and record it with the image digest.
 3. **Implement** the change set above as one commit per concern: dependency and lock; alias file and legacy files; new test; changelog.
@@ -71,6 +71,8 @@ Out of scope: `src/WordPress/*` (unchanged), other `Support` classes, `bootstrap
    - **Recommended:** `period/prime-kit` 0.1.0 is published on Packagist, and a clean project installs the adapted WP-Kit without a Prime Kit `repositories` entry. Publication needs its own Owner GO.
    - Every WP-Kit consumer has added the Prime Kit VCS repository to its own root `composer.json`, with evidence for each consumer.
 
+   **State on 2026-12-17:** the Packagist condition is met. The Executor and B each installed the adapted WP-Kit without a Prime Kit repository entry. Two things still block the merge: the Owner's separate approval, and WP-Kit copies that are used without Composer, which this gate does not cover.
+
    Reason: Composer ignores `repositories` entries in dependencies. Without either condition, installing or updating WP-Kit fails because `period/prime-kit` cannot be found. The Executor and B both reproduced this.
 
 Rollback: before merge, close the draft PR. After merge, revert the merge commit; the five legacy class bodies return and the Prime Kit dependency is removed. No data or runtime state is involved.
@@ -78,7 +80,7 @@ Rollback: before merge, close the draft PR. After merge, revert the merge commit
 ## Dependencies
 
 - Prime Kit `v0.1.0`: released on 2026-12-16 at `3045a7cbf242304134c7b019e66092c8fdf53ed6`.
-- WP-Kit Actor agreement (C1), or an explicit Owner waiver.
+- WP-Kit Actor agreement (C1): waived by the Owner for the draft PR.
 - WP-Kit#13 for the bootstrap smoke check only.
 - Packagist publication: not needed for the draft PR, which uses the VCS repository entry. It is the recommended way to pass the merge gate in step 7.
 
