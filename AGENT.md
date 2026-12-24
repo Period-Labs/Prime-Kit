@@ -3,7 +3,7 @@
 Codes revision: `f4268a9115b688b56bf920633f32063e76f2f280` (Period-Inc/Codes).
 PDM revision: `fad407e4cb87c2c3ed517ca0e19532556ff68981` (Period-Labs/Project-Documentation-Model).
 
-This is a locally available, revision-pinned projection of applicable Codes norms plus project-specific instructions. The canonical Codes specification governs cross-project norms; the project core specification governs Prime Kit behavior. This file is a compatibility surface, not an independent normative source.
+This is a locally available, revision-pinned projection of applicable Codes norms plus project-specific instructions. The canonical Codes specification governs cross-project norms; the project specification governs Prime Kit behavior. This file is a compatibility surface, not an independent normative source.
 
 ## Applicable Codes projection
 
@@ -16,10 +16,10 @@ This is a locally available, revision-pinned projection of applicable Codes norm
 
 ## Project-specific instructions
 
-1. Read [core specification](docs/prime-kit-spec.md), [test plan](docs/prime-kit-test-plan.md) and [backlog](docs/prime-kit-backlog.md) before implementation; check the revisions and applicability.
+1. Read [specification](docs/prime-kit-spec.md), [test plan](docs/prime-kit-test-plan.md) and [backlog](docs/prime-kit-backlog.md) before implementation; check the revisions and applicability.
 2. Start with existing reviewed utility code. PHP is one realization. Record provenance and license; never copy unrelated private material into this public repository.
 3. Define semantics and observable tests before recommending a capability. Preserve missing/null/empty distinctions, error semantics and security boundaries. Prefer idiomatic realizations.
-4. Do not introduce dependencies, wrappers or new language implementations without demonstrated benefit.
+4. Do not introduce dependencies or wrappers without demonstrated benefit, or languages other than PHP, Python and JavaScript without an Owner decision.
 5. Do not claim release readiness, cross-language conformance or consumer adoption without verification. Do not migrate existing consumers silently.
 6. Keep public documentation free of credentials, private customer data, operational secrets and internal-only records. License and release require explicit review.
 7. Reconcile PDM backlog and document changes, record evidence separately, and leave a reviewable Git history.
