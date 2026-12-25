@@ -48,6 +48,30 @@ items:
   - item_id: clarify-intent
     status: candidate
     title: Settle how templates treat booleans, whole decimals and placeholder names
+  - item_id: audit-shared-operations
+    title: Independently audit the shared operations before the PHP release 0.2.0
+    status: scheduled
+    work_order: true
+    objective: >-
+      Decide whether the empty check and settings composition, added at commit
+      b93c6bc44c1af4a16e643eaf56f02c5812f2fdcc, are fit to be published as PHP 0.2.0.
+    instruction: >-
+      The auditor must not be the author of that change. Read and verify only: do not
+      change code, merge, tag or publish. Audit exactly that commit. The definition is
+      docs/shared-operations-spec.md and cases/ at that commit, not the implementations.
+      The Owner has decided that a string of spaces is not empty, that null in settings
+      means not written, that writing a different kind of value is an error, and the
+      names of the operations. Report a contradiction or danger in these, but do not
+      change them. Treat the limits listed in the specification as claims to verify.
+    acceptance:
+      - Every statement in the specification is matched to a shared case, or the gap is reported
+      - Inputs outside the shared cases are tried in PHP, Python and JavaScript, and any difference is either listed in the specification as unavoidable or reported
+      - Untrusted settings, deep nesting and large inputs are tried, including keys that could reach a JavaScript prototype, and the inputs are shown not to be modified
+      - The public API and behavior of the five classes in v0.1.0 are shown to be unchanged
+      - Any operation that a language already provides is reported
+      - The absence of third-party code is confirmed, or the finding is reported
+      - Implementations are broken on purpose, and the shared cases are shown to detect it or the gap is reported
+      - The result is ACCEPT, REVISE or BLOCK, with the language versions used, steps to reproduce each finding, and what could not be checked
 ```
 
 ## Promotion Rules
