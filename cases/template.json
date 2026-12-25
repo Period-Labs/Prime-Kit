@@ -1,0 +1,39 @@
+{
+  "intent": "Fill each {{name}} in the text with the given value. Change nothing else.",
+  "cases": [
+    {"name": "a name is filled", "text": "{{name}}様", "values": {"name": "田中"}, "result": "田中様"},
+    {"name": "spaces inside the braces are ignored", "text": "{{ name }}", "values": {"name": "a"}, "result": "a"},
+    {"name": "a name in any language", "text": "{{名前}}", "values": {"名前": "桃"}, "result": "桃"},
+    {"name": "a name with a hyphen, a dot or a space", "text": "{{a-b}}{{a.b}}{{a b}}", "values": {"a-b": 1, "a.b": 2, "a b": 3}, "result": "123"},
+    {"name": "the same name twice", "text": "{{a}}{{a}}", "values": {"a": "x"}, "result": "xx"},
+    {"name": "the text around is kept, with its spaces", "text": " {{a}} \n", "values": {"a": "x"}, "result": " x \n"},
+    {"name": "an empty string is a value", "text": "[{{a}}]", "values": {"a": ""}, "result": "[]"},
+    {"name": "a filled value is not filled again", "text": "{{a}}", "values": {"a": "{{b}}", "b": "x"}, "result": "{{b}}"},
+    {"name": "special replacement characters are ordinary", "text": "{{a}}", "values": {"a": "$1 \\1 $& %s"}, "result": "$1 \\1 $& %s"},
+    {"name": "HTML is not escaped", "text": "{{a}}", "values": {"a": "<b>&"}, "result": "<b>&"},
+    {"name": "unused values are ignored", "text": "x", "values": {"a": 1}, "result": "x"},
+    {"name": "zero", "text": "{{n}}", "values": {"n": 0}, "result": "0"},
+    {"name": "a negative number", "text": "{{n}}", "values": {"n": -15}, "result": "-15"},
+    {"name": "a whole decimal", "text": "{{n}}", "values": {"n": 1.0}, "result": "1"},
+    {"name": "a decimal", "text": "{{n}}", "values": {"n": 1.5}, "result": "1.5"},
+    {"name": "a small decimal", "text": "{{n}}", "values": {"n": 1e-07}, "result": "0.0000001"},
+    {"name": "a large decimal", "text": "{{n}}", "values": {"n": 1e+21}, "result": "1000000000000000000000"},
+    {"name": "a sum of decimals is not rounded", "text": "{{n}}", "values": {"n": 0.30000000000000004}, "result": "0.30000000000000004"},
+    {"name": "negative zero", "text": "{{n}}", "values": {"n": -0.0}, "result": "0"},
+    {"name": "the shortest digits that identify the number", "text": "{{n}}", "values": {"n": 1e+23}, "result": "100000000000000000000000"},
+    {"name": "a power of two", "text": "{{n}}", "values": {"n": 5.684341886080802e-14}, "result": "0.00000000000005684341886080802"},
+    {"name": "not closed", "text": "{{a", "values": {"a": 1}, "result": "{{a"},
+    {"name": "single braces", "text": "{a}", "values": {"a": 1}, "result": "{a}"},
+    {"name": "an extra pair of braces", "text": "{{{a}}}", "values": {"a": 1}, "result": "{1}"}
+  ],
+  "errors": [
+    {"name": "a missing value", "text": "{{name}}様", "values": {}, "key": "name"},
+    {"name": "null is not a value", "text": "{{name}}様", "values": {"name": null}, "key": "name"},
+    {"name": "true", "text": "{{a}}", "values": {"a": true}, "key": "a"},
+    {"name": "false", "text": "{{a}}", "values": {"a": false}, "key": "a"},
+    {"name": "a list", "text": "{{a}}", "values": {"a": [1]}, "key": "a"},
+    {"name": "nested settings", "text": "{{a}}", "values": {"a": {"b": 1}}, "key": "a"},
+    {"name": "a name every object has", "text": "{{constructor}}", "values": {}, "key": "constructor"},
+    {"name": "no name", "text": "{{}}", "values": {}, "key": ""}
+  ]
+}

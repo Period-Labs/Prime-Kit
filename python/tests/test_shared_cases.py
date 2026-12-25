@@ -4,11 +4,12 @@ import json
 import pathlib
 import unittest
 
-from prime_kit import compose_settings, is_empty, when_empty
+from prime_kit import compose_settings, fill_template, is_empty, when_empty
 
 CASES = pathlib.Path(__file__).parents[2] / "cases"
 EMPTY = json.loads((CASES / "empty.json").read_text("utf-8"))
 SETTINGS = json.loads((CASES / "settings.json").read_text("utf-8"))
+TEMPLATE = json.loads((CASES / "template.json").read_text("utf-8"))
 
 
 def plain(value):
@@ -48,6 +49,23 @@ class SharedCases(unittest.TestCase):
         for a, b, c in itertools.product(SETTINGS["grouping"]["settings"], repeat=3):
             left = compose_settings(compose_settings(a, b), c)
             self.assertEqual(plain(left), plain(compose_settings(a, compose_settings(b, c))))
+
+    def test_template(self):
+        for case in TEMPLATE["cases"]:
+            with self.subTest(case["name"]):
+                self.assertEqual(fill_template(case["text"], case["values"]), case["result"])
+
+    def test_template_errors(self):
+        for case in TEMPLATE["errors"]:
+            with self.subTest(case["name"]):
+                with self.assertRaises(TypeError) as caught:
+                    fill_template(case["text"], case["values"])
+                self.assertIn(f'"{case["key"]}"', str(caught.exception))
+
+    def test_template_refuses_numbers_that_are_not_finite(self):
+        for value in (float("nan"), float("inf")):
+            with self.assertRaises(TypeError):
+                fill_template("{{n}}", {"n": value})
 
 
 if __name__ == "__main__":

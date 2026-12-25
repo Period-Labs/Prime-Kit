@@ -12,11 +12,12 @@ It belongs to no single language. Each operation is to be defined by its intent 
 | Python | In this repository, not published |
 | JavaScript | In this repository, not published |
 
-Two operations are shared by the three languages so far. They are not part of 0.1.0:
+Three operations are shared by the three languages so far. They are not part of 0.1.0:
 
 ```php
 Value::whenEmpty($name, 'Guest');                  // 0, false and " " are kept
 Settings::compose($shop, $practitioner, $today);   // later layers win; null means "not written"
+Template::fill('Dear {{name}}', ['name' => $n]);  // a missing value is an error; HTML is not escaped
 ```
 
 Prime Kit is a Kit, not a [Core](https://github.com/Period-Labs/Core-Standard). A project is free not to use it, and nothing disagrees if it does not. Where a language or an established library already does the job, use that.
