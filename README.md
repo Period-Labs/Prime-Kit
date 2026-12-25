@@ -25,10 +25,12 @@ Prime Kit began as a general-purpose function library. The current PHP code was 
 
 ## Install
 
+Run these in the folder of your own project, which already has its `composer.json` or `package.json`. Without one, Composer and npm may use the one in a parent folder. For Python, use a virtual environment.
+
 | | Command |
 |---|---|
 | PHP 8.1+, published | `composer require period/prime-kit:0.1.0` |
-| Python 3.10+, from GitHub | `pip install "prime-kit @ git+https://github.com/Period-Labs/Prime-Kit.git#subdirectory=python"` |
+| Python 3.10+, from GitHub | `python -m pip install "prime-kit @ git+https://github.com/Period-Labs/Prime-Kit.git#subdirectory=python"` |
 | JavaScript, from GitHub | `npm install github:Period-Labs/Prime-Kit` |
 
 ```python
