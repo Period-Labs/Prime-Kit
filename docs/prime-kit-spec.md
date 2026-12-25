@@ -1,18 +1,20 @@
 ---
 pdm_version: "0.1"
 id: prime-kit-core
-name: Prime Kit Core Specification
+name: Prime Kit Specification
 slug: prime-kit-core
 type: specification.core
 status: active
 created_at: 2026-12-13
-updated_at: 2026-12-14
+updated_at: 2026-12-25
 owners:
   - period-labs
-relations: []
+relations:
+  - type: related_to
+    target: prime-kit-identity-decision
 ---
 
-# Prime Kit Core Specification
+# Prime Kit Specification
 
 ## Purpose
 
@@ -22,9 +24,11 @@ Prime Kit makes this knowledge reusable across projects and languages. Success i
 
 ## Scope
 
-Language-independent contracts for reusable, broadly applicable software operations; verified realizations in programming languages; shared conformance cases where behavior is portable. PHP is the initial realization. WordPress integration and project/domain rules belong to consumers or adapters, not the portable core.
+Reusable, broadly applicable software operations, each defined by its intent and by shared cases, with realizations in PHP, Python and JavaScript. No language is the original; PHP is the only one published so far. Integration with a framework and project or domain rules belong to consumers or adapters.
 
-Non-goals: replacing standard libraries, prescribing one runtime, implementing all languages speculatively, hiding platform differences, or forcing existing consumers to rewrite working code.
+Prime Kit is a Kit, not a Core. Nothing disagrees when a project does not use it, so using it is always optional. Where independent parties must reach the same result, that agreement belongs in a Core.
+
+Non-goals: replacing standard libraries, prescribing one runtime, languages beyond the three above without an Owner decision, hiding platform differences, or forcing existing consumers to rewrite working code.
 
 ## Requirements
 
@@ -32,21 +36,25 @@ The requirements below govern every Prime Kit capability, realization and releas
 
 ### Model
 
-- **Capability:** a named operation with recognizable intent.
-- **Contract:** language-independent meaning, input/output, preconditions, distinctions between missing/null/empty values, errors, side effects, environmental assumptions and applicable standards.
+- **Capability:** a named operation with one intent.
+- **Intent:** what the operation is for, stated precisely enough that every language gives the same result. When results differ, suspect the intent first. Zero is a value in every language; an operation that treats it as absent has an unclear intent, not a language difference.
+- **Shared cases:** language-neutral inputs and expected results. Together with the intent they define the capability. They do not exist yet for the published PHP classes.
+- **Contract:** the documented meaning, input/output, preconditions, distinctions between missing/null/empty values, errors, side effects, environmental assumptions and applicable standards.
 - **Realization:** a native language operation, an established library, or a Prime Kit implementation.
 - **Conformance:** shared semantic cases and language-local tests, with explicit limitations and observable evidence.
 - **Consumer:** chooses the capability and a compatible realization; application policy remains local.
 
-Contracts define semantics, not uniform syntax. An implementation can differ idiomatically without changing the supported contract. A language-specific behavior that cannot be made portable is explicitly bounded rather than silently promoted.
+Contracts define semantics, not uniform syntax. An implementation can differ idiomatically without changing the supported contract. Only a difference that a language makes unavoidable is recorded per language. For example, a PHP array cannot tell an empty list from an empty map.
 
 ### Selection
 
 Use established standards and native operations where sufficient. Introduce a custom implementation only when it provides a meaningful semantic, compositional or practical advantage. Evaluate correctness and safety first, then Orthodoxy and Legibility. Avoid unnecessary wrappers, premature abstraction and dependency expansion. Repeated patterns and existing implementations are evidence, not automatic adoption.
 
+The first operations to be shared by the three languages are: use a replacement when a value is empty, compose settings, and fill a text template.
+
 ### Evolution
 
-Review existing utilities individually. Document source provenance, licensing, contract and test evidence before accepting a capability. Begin with pure or bounded operations; treat networking, encoding, escaping, filesystem and other trust boundaries with explicit failure and security semantics. Add other languages only on demonstrated demand. Do not claim conformance or compatibility without evidence.
+Review existing utilities individually. Document source provenance, licensing, contract and test evidence before accepting a capability. Begin with pure or bounded operations; treat networking, encoding, escaping, filesystem and other trust boundaries with explicit failure and security semantics. Write each realization by hand in its language; a common engine or code generation is not justified at the present size. Do not claim conformance or compatibility without evidence.
 
 Prime Kit owns its project contracts and realizations. Codes owns cross-project norms. PDM governs documentation identity, type, lifecycle and relations. Changes to shared norms follow Codes' adoption procedure rather than being declared locally.
 

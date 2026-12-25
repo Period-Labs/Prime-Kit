@@ -6,7 +6,7 @@ slug: prime-kit-backlog
 type: planning.backlog
 status: active
 created_at: 2026-12-13
-updated_at: 2026-12-16
+updated_at: 2026-12-25
 owners:
   - period-labs
 relations: 
@@ -43,8 +43,11 @@ items:
     status: accepted
     title: Classify remaining existing utility capabilities
   - item_id: additional-realizations
+    status: accepted
+    title: Add Python and JavaScript realizations of the shared operations
+  - item_id: clarify-intent
     status: candidate
-    title: Add language realizations when concrete consumer demand exists
+    title: Settle what fallback treats as absent, and how templates treat booleans, whole decimals and placeholder names
 ```
 
 ## Promotion Rules
