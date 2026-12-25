@@ -23,27 +23,44 @@ Prime Kit is a Kit, not a [Core](https://github.com/Period-Labs/Core-Standard). 
 
 Prime Kit began as a general-purpose function library. The current PHP code was taken from the copy kept in WP-Kit, a WordPress library and one of its users.
 
-## PHP preview
+## Install
 
-Five candidate classes: ArgsResolver, ArrayUtil, Value, ImageUtil, TemplateFormatter. PHP 8.1+. No WordPress or runtime package dependencies.
+| | Command |
+|---|---|
+| PHP 8.1+, published | `composer require period/prime-kit:0.1.0` |
+| Python 3.10+, from GitHub | `pip install "prime-kit @ git+https://github.com/Period-Labs/Prime-Kit.git#subdirectory=python"` |
+| JavaScript, from GitHub | `npm install github:Period-Labs/Prime-Kit` |
 
-Install version [0.1.0](https://github.com/Period-Labs/Prime-Kit/releases/tag/v0.1.0) from [Packagist](https://packagist.org/packages/period/prime-kit):
-
-```sh
-composer require period/prime-kit:0.1.0
+```python
+from prime_kit import compose_settings, when_empty
 ```
 
-Pin the exact version, because contracts may change before 1.0.
-
-To run the tests and the example from a checkout:
-
-```sh
-composer install
-composer test
-php examples/operations.php
+```js
+import {composeSettings, whenEmpty} from '@period-labs/prime-kit';
 ```
 
-The example shows configuration composition, explicit null versus missing values, integer-zero preservation, image ratio and plain-text formatting. See [PHP candidate contracts](docs/php-realization-spec.md) before use. No cross-language conformance is claimed.
+The commands from GitHub install the current `main`, which changes and has not been released. To stay on one state, name a commit: `...Prime-Kit.git@<commit>#subdirectory=python` for pip, and `github:Period-Labs/Prime-Kit#<commit>` for npm.
+
+The shared operations are not in PHP 0.1.0. To try them in PHP before the next release:
+
+```sh
+composer config repositories.prime-kit vcs https://github.com/Period-Labs/Prime-Kit
+composer require period/prime-kit:dev-main
+```
+
+Pin exact versions, because contracts may change before 1.0.
+
+## PHP 0.1.0
+
+Five candidate classes: ArgsResolver, ArrayUtil, Value, ImageUtil, TemplateFormatter. No WordPress or runtime package dependencies. See [PHP candidate contracts](docs/php-realization-spec.md) before use.
+
+## Tests
+
+```sh
+composer install && composer test && php examples/operations.php
+npm test
+(cd python && python -m unittest discover -s tests)
+```
 
 ## Documentation
 
