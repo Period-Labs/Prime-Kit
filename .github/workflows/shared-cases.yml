@@ -18,8 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test
-        working-directory: javascript
+      - run: npm test
+      - name: Install from GitHub with npm
+        run: |
+          mkdir /tmp/consumer && cd /tmp/consumer && npm init -y > /dev/null
+          npm install "git+https://github.com/$REPO.git#$SHA"
+          node --input-type=module -e "import {composeSettings} from '@period-labs/prime-kit'; if (composeSettings({a: 1}, {a: null}).a !== 1) process.exit(1)"
+        env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   python:
     runs-on: ubuntu-latest
     strategy:
@@ -33,5 +40,28 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests
         working-directory: python
-      - name: Install as a package
-        run: python -m pip install ./python && cd / && python -c "from prime_kit import compose_settings; assert compose_settings({'a':1},{'a':None}) == {'a':1}"
+      - name: Install from GitHub with pip
+        run: |
+          python -m pip install "prime-kit @ git+https://github.com/$REPO.git@$SHA#subdirectory=python"
+          cd / && python -c "from prime_kit import compose_settings; assert compose_settings({'a': 1}, {'a': None}) == {'a': 1}"
+        env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  php-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - name: Install from GitHub with Composer
+        run: |
+          mkdir /tmp/consumer && cd /tmp/consumer && composer init --no-interaction --name=example/consumer --stability=dev
+          composer config repositories.prime-kit vcs "https://github.com/$REPO"
+          composer require --no-interaction "period/prime-kit:dev-$BRANCH"
+          php -r 'require "vendor/autoload.php"; exit(Period\PrimeKit\Settings::compose(["a" => 1], ["a" => null]) === ["a" => 1] ? 0 : 1);'
+        env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'

@@ -1,0 +1,12 @@
+{
+  "name": "@period-labs/prime-kit",
+  "version": "0.2.0-dev",
+  "private": true,
+  "description": "JavaScript realization of Prime Kit",
+  "license": "MIT",
+  "repository": "github:Period-Labs/Prime-Kit",
+  "type": "module",
+  "exports": "./javascript/index.js",
+  "files": ["javascript/index.js"],
+  "scripts": { "test": "node --test javascript/index.test.js" }
+}
