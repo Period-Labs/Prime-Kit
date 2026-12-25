@@ -1,8 +1,10 @@
 """Shared operations: see docs/shared-operations-spec.md and cases/."""
 
+import math
+import re
 from typing import Any
 
-__all__ = ["compose_settings", "is_empty", "when_empty"]
+__all__ = ["compose_settings", "fill_template", "is_empty", "when_empty"]
 
 
 def is_empty(value: Any) -> bool:
@@ -54,3 +56,34 @@ def _kind(value: Any) -> str:
     if not value:
         return "nothing"
     return "list" if isinstance(value, list) else "settings"
+
+
+def fill_template(text: str, values: dict) -> str:
+    """Fill each {{name}} in the text with the given value. Change nothing else, and do not escape HTML."""
+
+    def fill(hole: re.Match) -> str:
+        name = hole[1].strip(" \t\r\n")
+        value = values.get(name)
+        if value is None:
+            raise TypeError(f'No value for "{name}".')
+        if isinstance(value, str):
+            return value
+        if isinstance(value, int) and not isinstance(value, bool):
+            return str(value)
+        if isinstance(value, float) and math.isfinite(value):
+            return _plain(repr(value))
+        raise TypeError(f'The value for "{name}" must be text or a number.')
+
+    return re.sub(r"\{\{([^{}]*)\}\}", fill, text)
+
+
+def _plain(number: str) -> str:
+    """Write a number without an exponent: "1e-07" becomes "0.0000001", and "1.0" becomes "1"."""
+    sign, whole, fraction, exponent = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?", number).groups()
+    digits, point = whole + (fraction or ""), len(whole) + int(exponent or 0)
+    if point <= 0:
+        digits, point = "0" * (1 - point) + digits, 1
+    digits = digits.ljust(point, "0")
+    whole, fraction = digits[:point].lstrip("0") or "0", digits[point:].rstrip("0")
+    result = f"{whole}.{fraction}" if fraction else whole
+    return "0" if result == "0" else sign + result

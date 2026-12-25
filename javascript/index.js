@@ -48,3 +48,28 @@ function kind(value) {
   if (isPlainObject(value)) return Object.keys(value).length === 0 ? 'nothing' : 'settings';
   return 'value';
 }
+
+/** Fills each {{name}} in the text with the given value. Changes nothing else, and does not escape HTML. */
+export const fillTemplate = (text, values) => text.replace(/\{\{([^{}]*)\}\}/g, (_, hole) => {
+  const name = hole.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');
+  const value = Object.hasOwn(values, name) ? values[name] : null;
+  if (value === null || value === undefined) throw new TypeError(`No value for "${name}".`);
+  if (typeof value === 'string') return value;
+  if (typeof value === 'bigint') return String(value);
+  if (Number.isFinite(value)) return plain(String(value));
+  throw new TypeError(`The value for "${name}" must be text or a number.`);
+});
+
+// Writes a number without an exponent: "1e-7" becomes "0.0000001".
+function plain(number) {
+  const [, sign, int, frac = '', exp = '0'] = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/.exec(number);
+  let digits = int + frac, point = int.length + Number(exp);
+  if (point <= 0) {
+    digits = '0'.repeat(1 - point) + digits;
+    point = 1;
+  }
+  digits = digits.padEnd(point, '0');
+  const whole = digits.slice(0, point).replace(/^0+/, '') || '0', fraction = digits.slice(point).replace(/0+$/, '');
+  const result = fraction ? `${whole}.${fraction}` : whole;
+  return result === '0' ? '0' : sign + result;
+}

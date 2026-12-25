@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Period\PrimeKit\Settings;
+use Period\PrimeKit\Template;
 use Period\PrimeKit\Value;
 
 /** Runs the cases shared by every language. */
@@ -76,6 +77,52 @@ final class SharedCasesTest extends TestCase
                 }
             }
         }
+    }
+
+    public static function templateCases(): iterable
+    {
+        foreach (self::read('template')['cases'] as $case) {
+            yield $case['name'] => [$case['text'], $case['values'], $case['result']];
+        }
+    }
+
+    #[DataProvider('templateCases')]
+    public function testTemplate(string $text, array $values, string $result): void
+    {
+        $this->assertSame($result, Template::fill($text, $values));
+    }
+
+    public static function templateErrors(): iterable
+    {
+        foreach (self::read('template')['errors'] as $case) {
+            yield $case['name'] => [$case['text'], $case['values'], $case['key']];
+        }
+    }
+
+    #[DataProvider('templateErrors')]
+    public function testTemplateErrors(string $text, array $values, string $key): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("\"$key\"");
+        Template::fill($text, $values);
+    }
+
+    /** PHP only: php.ini must not change the digits. */
+    public function testTemplateNumbersIgnoreIniPrecision(): void
+    {
+        $before = [ini_set('precision', '3'), ini_set('serialize_precision', '3')];
+        try {
+            $this->assertSame('0.30000000000000004', Template::fill('{{n}}', ['n' => 0.1 + 0.2]));
+        } finally {
+            ini_set('precision', (string) $before[0]);
+            ini_set('serialize_precision', (string) $before[1]);
+        }
+    }
+
+    public function testTemplateRefusesNumbersThatAreNotFinite(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Template::fill('{{n}}', ['n' => NAN]);
     }
 
     /** Key order does not matter, types do. */

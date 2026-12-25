@@ -46,8 +46,8 @@ items:
     status: accepted
     title: Add Python and JavaScript realizations of the shared operations
   - item_id: clarify-intent
-    status: candidate
-    title: Settle how templates treat booleans, whole decimals and placeholder names
+    status: accepted
+    title: Settle how templates treat booleans, whole decimals, placeholder names and missing values
   - item_id: audit-shared-operations
     title: Independently audit the shared operations before the PHP release 0.2.0
     status: scheduled
