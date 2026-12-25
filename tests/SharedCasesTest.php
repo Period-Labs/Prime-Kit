@@ -20,8 +20,9 @@ final class SharedCasesTest extends TestCase
 
     public static function emptyCases(): iterable
     {
-        foreach (self::read('empty')['cases'] as $case) {
-            yield json_encode($case) => [$case['value'], $case['empty']];
+        foreach (self::read('empty')['cases'] as $i => $case) {
+            // Numbered, because [] and {} look the same in PHP.
+            yield "$i: " . json_encode($case) => [$case['value'], $case['empty']];
         }
     }
 
