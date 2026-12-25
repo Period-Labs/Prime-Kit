@@ -1,0 +1,52 @@
+{
+  "intent": "Overwrite the defaults only with the values that are written. Null means that nothing is written.",
+  "cases": [
+    {"name": "only what is written changes", "defaults": {"service": 60, "break": 15}, "layers": [{"service": 90}], "result": {"service": 90, "break": 15}},
+    {"name": "nested settings follow the same rule", "defaults": {"hours": {"MO": "10-12", "TU": "10-12"}}, "layers": [{"hours": {"MO": "13-15"}}], "result": {"hours": {"MO": "13-15", "TU": "10-12"}}},
+    {"name": "later layers win", "defaults": {"a": 1}, "layers": [{"a": 2}, {"a": 3}], "result": {"a": 3}},
+    {"name": "no layers", "defaults": {"a": 1}, "layers": [], "result": {"a": 1}},
+    {"name": "a list is replaced, not merged", "defaults": {"days": ["MO", "TU", "WE"]}, "layers": [{"days": ["TU"]}], "result": {"days": ["TU"]}},
+    {"name": "an empty list is a value", "defaults": {"days": ["MO", "TU"]}, "layers": [{"days": []}], "result": {"days": []}},
+    {"name": "null is not written", "defaults": {"key": "default"}, "layers": [{"key": null}], "result": {"key": "default"}},
+    {"name": "null does not undo an earlier layer", "defaults": {"key": "default"}, "layers": [{"key": "modified"}, {"key": null}], "result": {"key": "modified"}},
+    {"name": "null inside nested settings", "defaults": {"a": {"x": 1, "y": 2}}, "layers": [{"a": {"x": null, "y": 3}}], "result": {"a": {"x": 1, "y": 3}}},
+    {"name": "null for whole nested settings", "defaults": {"a": {"x": 1}}, "layers": [{"a": null}], "result": {"a": {"x": 1}}},
+    {"name": "null for an unknown key adds nothing", "defaults": {"a": 1}, "layers": [{"b": null}], "result": {"a": 1}},
+    {"name": "null inside new nested settings adds nothing", "defaults": {"a": 1}, "layers": [{"b": {"x": null, "y": 1}}], "result": {"a": 1, "b": {"y": 1}}},
+    {"name": "a null default takes a value", "defaults": {"note": null}, "layers": [{"note": "a"}], "result": {"note": "a"}},
+    {"name": "a null default stays when nothing is written", "defaults": {"note": null}, "layers": [{}], "result": {"note": null}},
+    {"name": "empty settings change nothing", "defaults": {"a": {"x": 1}}, "layers": [{"a": {}}], "result": {"a": {"x": 1}}},
+    {"name": "an empty list on settings reads as empty settings", "defaults": {"a": {"x": 1}}, "layers": [{"a": []}], "result": {"a": {"x": 1}}},
+    {"name": "empty settings on a list read as an empty list", "defaults": {"a": [1]}, "layers": [{"a": {}}], "result": {"a": []}},
+    {"name": "zero is a value", "defaults": {"break": 15}, "layers": [{"break": 0}], "result": {"break": 0}},
+    {"name": "false is a value", "defaults": {"open": true}, "layers": [{"open": false}], "result": {"open": false}},
+    {"name": "an empty string is a value", "defaults": {"note": "x"}, "layers": [{"note": ""}], "result": {"note": ""}},
+    {"name": "an unknown key is added", "defaults": {"a": 1}, "layers": [{"b": 2}], "result": {"a": 1, "b": 2}},
+    {"name": "keys that look like numbers", "defaults": {"s": {"10": "a", "20": "b"}}, "layers": [{"s": {"20": "c"}}], "result": {"s": {"10": "a", "20": "c"}}},
+    {"name": "a key with a special name is an ordinary key", "defaults": {"a": 1}, "layers": [{"__proto__": {"admin": true}}], "result": {"a": 1, "__proto__": {"admin": true}}}
+  ],
+  "errors": [
+    {"name": "a value on settings", "defaults": {"a": {"x": 1}}, "layers": [{"a": 5}], "key": "a"},
+    {"name": "a list on settings", "defaults": {"a": {"x": 1}}, "layers": [{"a": [1]}], "key": "a"},
+    {"name": "settings on a value", "defaults": {"a": 5}, "layers": [{"a": {"x": 1}}], "key": "a"},
+    {"name": "settings on a list", "defaults": {"a": [1]}, "layers": [{"a": {"x": 1}}], "key": "a"},
+    {"name": "a value on a list", "defaults": {"a": [1]}, "layers": [{"a": 5}], "key": "a"},
+    {"name": "a list on a value", "defaults": {"a": 5}, "layers": [{"a": [1]}], "key": "a"},
+    {"name": "an empty list on a value", "defaults": {"a": 5}, "layers": [{"a": []}], "key": "a"},
+    {"name": "a value on an empty list", "defaults": {"a": []}, "layers": [{"a": 5}], "key": "a"},
+    {"name": "the message names the nested key", "defaults": {"hours": {"MO": {"open": 1}}}, "layers": [{"hours": {"MO": 3}}], "key": "hours.MO"},
+    {"name": "a layer that is a list", "defaults": {"a": 1}, "layers": [[1, 2]], "key": ""}
+  ],
+  "grouping": {
+    "rule": "For every a, b, c below: compose(compose(a, b), c) equals compose(a, compose(b, c)).",
+    "settings": [
+      {},
+      {"a": 1, "l": [1], "m": {"x": 1, "n": {"p": 1}}},
+      {"a": null, "l": null, "m": null},
+      {"a": 0, "l": [], "m": {}},
+      {"l": [2, 3], "m": {"x": null, "y": 2}},
+      {"a": "", "m": {"n": {"p": null, "q": 2}}},
+      {"a": false, "m": {"x": 5, "n": {"p": 0}}}
+    ]
+  }
+}

@@ -9,8 +9,15 @@ It belongs to no single language. Each operation is to be defined by its intent 
 | Language | Status |
 |---|---|
 | PHP | Published as 0.1.0, a preview from before the shared cases |
-| Python | Planned |
-| JavaScript | Planned |
+| Python | In this repository, not published |
+| JavaScript | In this repository, not published |
+
+Two operations are shared by the three languages so far. They are not part of 0.1.0:
+
+```php
+Value::whenEmpty($name, 'Guest');                  // 0, false and " " are kept
+Settings::compose($shop, $practitioner, $today);   // later layers win; null means "not written"
+```
 
 Prime Kit is a Kit, not a [Core](https://github.com/Period-Labs/Core-Standard). A project is free not to use it, and nothing disagrees if it does not. Where a language or an established library already does the job, use that.
 
@@ -41,6 +48,7 @@ The example shows configuration composition, explicit null versus missing values
 ## Documentation
 
 - [Specification and philosophy](docs/prime-kit-spec.md)
+- [Shared operations](docs/shared-operations-spec.md) and their [cases](cases/)
 - [Why it is a Kit, and why three languages](docs/2026-12-25-prime-kit-identity-decision.md)
 - [Verification and acceptance](docs/prime-kit-test-plan.md)
 - [Backlog](docs/prime-kit-backlog.md)

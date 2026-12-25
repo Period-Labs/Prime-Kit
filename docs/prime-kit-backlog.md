@@ -47,7 +47,7 @@ items:
     title: Add Python and JavaScript realizations of the shared operations
   - item_id: clarify-intent
     status: candidate
-    title: Settle what fallback treats as absent, and how templates treat booleans, whole decimals and placeholder names
+    title: Settle how templates treat booleans, whole decimals and placeholder names
 ```
 
 ## Promotion Rules
