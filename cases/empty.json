@@ -1,0 +1,17 @@
+{
+  "intent": "Is there nothing here? Zero, false and a space are something.",
+  "cases": [
+    {"value": null, "empty": true},
+    {"value": "", "empty": true},
+    {"value": [], "empty": true},
+    {"value": {}, "empty": true},
+    {"value": " ", "empty": false},
+    {"value": 0, "empty": false},
+    {"value": 0.0, "empty": false},
+    {"value": "0", "empty": false},
+    {"value": false, "empty": false},
+    {"value": [0], "empty": false},
+    {"value": [null], "empty": false},
+    {"value": {"a": null}, "empty": false}
+  ]
+}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prime-kit"
+version = "0.2.0.dev0"
+description = "Python realization of Prime Kit"
+requires-python = ">=3.10"
+license = "MIT"
+
+[tool.setuptools]
+packages = ["prime_kit"]
