@@ -50,7 +50,10 @@ items:
     title: Settle how templates treat booleans, whole decimals and placeholder names
   - item_id: audit-shared-operations
     title: Independently audit the shared operations before the PHP release 0.2.0
-    status: scheduled
+    status: completed
+    evidence: >-
+      REVISE at b93c6bc and at c47ec31, then ACCEPT at 20887847c0b3855be7c5bbe1872522d5b004aa7a:
+      https://github.com/Period-Labs/Prime-Kit/pull/17#issuecomment-8183839972
     work_order: true
     objective: >-
       Decide whether the empty check and settings composition, added at commit

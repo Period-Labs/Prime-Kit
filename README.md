@@ -8,11 +8,11 @@ It belongs to no single language. Each operation is to be defined by its intent 
 
 | Language | Status |
 |---|---|
-| PHP | Published as 0.1.0, a preview from before the shared cases |
+| PHP | Published as 0.2.0 |
 | Python | In this repository, not published |
 | JavaScript | In this repository, not published |
 
-Two operations are shared by the three languages so far. They are not part of 0.1.0:
+Two operations are shared by the three languages so far. PHP has them since 0.2.0:
 
 ```php
 Value::whenEmpty($name, 'Guest');                  // 0, false and " " are kept
@@ -29,7 +29,7 @@ Run these in the folder of your own project, which already has its `composer.jso
 
 | | Command |
 |---|---|
-| PHP 8.1+, published | `composer require period/prime-kit:0.1.0` |
+| PHP 8.1+, published | `composer require period/prime-kit:0.2.0` |
 | Python 3.10+, from GitHub | `python -m pip install "prime-kit @ git+https://github.com/Period-Labs/Prime-Kit.git#subdirectory=python"` |
 | JavaScript, from GitHub | `npm install github:Period-Labs/Prime-Kit` |
 
@@ -41,20 +41,13 @@ from prime_kit import compose_settings, when_empty
 import {composeSettings, whenEmpty} from '@period-labs/prime-kit';
 ```
 
-The commands from GitHub install the current `main`, which changes and has not been released. To stay on one state, name a commit: `...Prime-Kit.git@<commit>#subdirectory=python` for pip, and `github:Period-Labs/Prime-Kit#<commit>` for npm.
-
-The shared operations are not in PHP 0.1.0. To try them in PHP before the next release:
-
-```sh
-composer config repositories.prime-kit vcs https://github.com/Period-Labs/Prime-Kit
-composer require period/prime-kit:dev-main
-```
+The commands from GitHub install the current `main`, which changes. To stay on the state of PHP 0.2.0, name its tag: `...Prime-Kit.git@v0.2.0#subdirectory=python` for pip, and `github:Period-Labs/Prime-Kit#v0.2.0` for npm.
 
 Pin exact versions, because contracts may change before 1.0.
 
-## PHP 0.1.0
+## PHP 0.2.0
 
-Five candidate classes: ArgsResolver, ArrayUtil, Value, ImageUtil, TemplateFormatter. No WordPress or runtime package dependencies. See [PHP candidate contracts](docs/php-realization-spec.md) before use.
+The shared operations, in `Settings` and `Value`, and the five candidate classes of 0.1.0, which are unchanged for existing users: ArgsResolver, ArrayUtil, Value, ImageUtil, TemplateFormatter. No WordPress or runtime package dependencies. See [PHP candidate contracts](docs/php-realization-spec.md) before use.
 
 ## Tests
 
