@@ -52,7 +52,8 @@ To replace only null, use the language itself: `??` in PHP and JavaScript, `is N
 - Grouping does not matter: composing a with b and then c equals composing a with the composition of b and c, as long as each key keeps its kind.
 - An empty list and empty settings are the same to these rules: an empty one takes the kind of the value it meets. PHP writes empty settings as `[]`, so settings that pass between languages need this.
 - Settings themselves must have named keys. A list is an error, unless it is empty.
-- Settings in a layer nested more than 512 levels deep are an error. Every language then fails the same way, before its own limit.
+- Settings in a layer nested more than 512 levels deep are an error. The layer itself is level 1, and empty settings add no level. Every language then fails the same way, before its own limit.
+- Memory grows with the size of the input, not with the length of the keys times the depth: the name of a key is put together only for an error.
 - The inputs are not modified. Nested values may be shared with the result.
 
 Cases: `cases/settings.json`.

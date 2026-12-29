@@ -24,13 +24,14 @@ final class Settings
             }
         }
         foreach ($layers as $layer) {
-            $defaults = self::write($defaults, $layer, '');
+            $defaults = self::write($defaults, $layer, null);
         }
 
         return $defaults;
     }
 
-    private static function write(array $base, array $layer, string $path, int $level = 1): array
+    /** @param ?array $path [path of the parent, key]: linked, so that long keys are not copied at every level */
+    private static function write(array $base, array $layer, ?array $path, int $level = 1): array
     {
         if ($level > 512) {
             throw new InvalidArgumentException('Settings are nested more than 512 levels deep.');
@@ -42,22 +43,31 @@ final class Settings
             $current = $base[$key] ?? null;
             $from = self::kind($current);
             $to = self::kind($value);
-            $here = $path . $key;
+            $here = [$path, $key];
 
             if ($current === null) {
-                $base[$key] = $to === 'settings' ? self::write([], $value, $here . '.', $level + 1) : $value;
+                $base[$key] = $to === 'settings' ? self::write([], $value, $here, $level + 1) : $value;
             } elseif ($from === 'settings' && $to === 'nothing') {
                 continue;
             } elseif ($to === 'settings' && ($from === 'settings' || $from === 'nothing')) {
-                $base[$key] = self::write($current, $value, $here . '.', $level + 1);
+                $base[$key] = self::write($current, $value, $here, $level + 1);
             } elseif ($from === $to || ($from === 'nothing' && $to === 'list') || ($from === 'list' && $to === 'nothing')) {
                 $base[$key] = $value;
             } else {
-                throw new InvalidArgumentException("Cannot write a $to over a $from at \"$here\".");
+                throw new InvalidArgumentException("Cannot write a $to over a $from at \"" . self::name($here) . '".');
             }
         }
 
         return $base;
+    }
+
+    private static function name(?array $path): string
+    {
+        for ($keys = []; $path !== null; $path = $path[0]) {
+            $keys[] = $path[1];
+        }
+
+        return implode('.', array_reverse($keys));
     }
 
     /** An empty array is "nothing": PHP cannot tell an empty list from empty settings. */

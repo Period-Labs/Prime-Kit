@@ -35,8 +35,13 @@ test('JavaScript only: undefined is nothing; dates and maps are values', () => {
   assert.equal(composeSettings({d: new Date(1)}, {d: day}).d, day);
   assert.throws(() => composeSettings({d: {x: 1}}, {d: day}), TypeError);
 });
+const nest = (n, key = 'a') => n === 1 ? {x: 1} : {[key]: nest(n - 1, key)};
+test('settings: long keys are read, and an error names the whole path', () => {
+  const key = 'k'.repeat(1000), long = nest(512, key);
+  same(composeSettings({}, long), long);
+  assert.throws(() => composeSettings(nest(3, key), {[key]: {[key]: 1}}), e => e.message.endsWith(`at "${key}.${key}".`));
+});
 test('settings: 512 levels are read, one more is an error', () => {
-  const nest = n => n === 1 ? {x: 1} : {a: nest(n - 1)};
   same(composeSettings({}, nest(512)), nest(512));
   assert.throws(() => composeSettings({}, nest(513)), e => e instanceof TypeError && e.message.includes('512'));
   assert.throws(() => composeSettings(nest(600), nest(600)), TypeError);

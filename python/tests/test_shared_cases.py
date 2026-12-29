@@ -2,6 +2,7 @@ import copy
 import itertools
 import json
 import pathlib
+import tracemalloc
 import unittest
 
 from prime_kit import compose_settings, is_empty, when_empty
@@ -18,6 +19,13 @@ def plain(value):
     if isinstance(value, list):
         return [plain(v) for v in value]
     return (type(value).__name__, value)
+
+
+def nest(levels, key="a"):
+    settings = {"x": 1}
+    for _ in range(levels - 1):
+        settings = {key: settings}
+    return settings
 
 
 class SharedCases(unittest.TestCase):
@@ -48,17 +56,21 @@ class SharedCases(unittest.TestCase):
             self.assertEqual(plain(left), plain(compose_settings(a, compose_settings(b, c))))
 
     def test_512_levels_are_read_and_one_more_is_an_error(self):
-        def nest(levels):
-            settings = {"x": 1}
-            for _ in range(levels - 1):
-                settings = {"a": settings}
-            return settings
         self.assertEqual(compose_settings({}, nest(512)), nest(512))
         for defaults in ({}, nest(600)):
             with self.assertRaisesRegex(TypeError, "512"):
                 compose_settings(defaults, nest(600))
         with self.assertRaisesRegex(TypeError, "512"):
             compose_settings({}, nest(513))
+
+    def test_long_keys_do_not_multiply_memory(self):
+        settings = nest(512, "k" * 1000)
+        tracemalloc.start()
+        try:
+            self.assertEqual(compose_settings({}, settings), settings)
+            self.assertLess(tracemalloc.get_traced_memory()[1], 16 * 1024 * 1024)
+        finally:
+            tracemalloc.stop()
 
     def test_python_only_a_tuple_is_a_single_value(self):
         self.assertFalse(is_empty(()))

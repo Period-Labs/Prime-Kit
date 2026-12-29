@@ -76,11 +76,11 @@ final class SharedCasesTest extends TestCase
         }
     }
 
-    private static function nest(int $levels): array
+    private static function nest(int $levels, string $key = 'a'): array
     {
         $settings = ['x' => 1];
         while (--$levels > 0) {
-            $settings = ['a' => $settings];
+            $settings = [$key => $settings];
         }
 
         return $settings;
@@ -96,6 +96,14 @@ final class SharedCasesTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('512');
         Settings::compose([], self::nest(513));
+    }
+
+    public function testLongKeysDoNotMultiplyMemory(): void
+    {
+        $settings = self::nest(512, str_repeat('k', 1000));
+        $before = memory_get_peak_usage();
+        $this->assertSame($settings, Settings::compose([], $settings));
+        $this->assertLessThan($before + 16 * 1024 * 1024, memory_get_peak_usage());
     }
 
     /** PHP only: settings whose keys are exactly 0, 1, 2, ... are a list, so the rules for a list apply. */
