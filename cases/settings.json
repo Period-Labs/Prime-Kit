@@ -18,6 +18,11 @@
     {"name": "empty settings change nothing", "defaults": {"a": {"x": 1}}, "layers": [{"a": {}}], "result": {"a": {"x": 1}}},
     {"name": "an empty list on settings reads as empty settings", "defaults": {"a": {"x": 1}}, "layers": [{"a": []}], "result": {"a": {"x": 1}}},
     {"name": "empty settings on a list read as an empty list", "defaults": {"a": [1]}, "layers": [{"a": {}}], "result": {"a": []}},
+    {"name": "empty settings on an empty list stay an empty list", "defaults": {"a": []}, "layers": [{"a": {}}], "result": {"a": []}},
+    {"name": "an empty list on empty settings stays empty settings", "defaults": {"a": {}}, "layers": [{"a": []}], "result": {"a": {}}},
+    {"name": "settings on an empty list", "defaults": {"a": []}, "layers": [{"a": {"x": 1}}], "result": {"a": {"x": 1}}},
+    {"name": "a list on empty settings", "defaults": {"a": {}}, "layers": [{"a": [1]}], "result": {"a": [1]}},
+    {"name": "text that looks like an empty list is text", "defaults": {"a": "{}"}, "layers": [{"a": "[]"}], "result": {"a": "[]"}},
     {"name": "zero is a value", "defaults": {"break": 15}, "layers": [{"break": 0}], "result": {"break": 0}},
     {"name": "false is a value", "defaults": {"open": true}, "layers": [{"open": false}], "result": {"open": false}},
     {"name": "an empty string is a value", "defaults": {"note": "x"}, "layers": [{"note": ""}], "result": {"note": ""}},
@@ -35,7 +40,8 @@
     {"name": "an empty list on a value", "defaults": {"a": 5}, "layers": [{"a": []}], "key": "a"},
     {"name": "a value on an empty list", "defaults": {"a": []}, "layers": [{"a": 5}], "key": "a"},
     {"name": "the message names the nested key", "defaults": {"hours": {"MO": {"open": 1}}}, "layers": [{"hours": {"MO": 3}}], "key": "hours.MO"},
-    {"name": "a layer that is a list", "defaults": {"a": 1}, "layers": [[1, 2]], "key": ""}
+    {"name": "a layer that is a list", "defaults": {"a": 1}, "layers": [[1, 2]], "key": ""},
+    {"name": "a layer that is a list of pairs", "defaults": {"a": 1}, "layers": [[["a", 2]]], "key": ""}
   ],
   "grouping": {
     "rule": "For every a, b, c below: compose(compose(a, b), c) equals compose(a, compose(b, c)).",

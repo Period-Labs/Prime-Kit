@@ -50,15 +50,20 @@ To replace only null, use the language itself: `??` in PHP and JavaScript, `is N
 - Nested settings follow the same rule. A list is replaced as a whole.
 - Writing a different kind of value, such as a number over nested settings, is an error that names the key. Replacing silently would lose the defaults, and the result would depend on how the layers are grouped.
 - Grouping does not matter: composing a with b and then c equals composing a with the composition of b and c, as long as each key keeps its kind.
+- An empty list and empty settings are the same to these rules: an empty one takes the kind of the value it meets. PHP writes empty settings as `[]`, so settings that pass between languages need this.
+- Settings themselves must have named keys. A list is an error, unless it is empty.
+- Settings in a layer nested more than 512 levels deep are an error. Every language then fails the same way, before its own limit.
 - The inputs are not modified. Nested values may be shared with the result.
 
 Cases: `cases/settings.json`.
 
 ### Differences that a language makes unavoidable
 
-- PHP cannot tell an empty list from empty settings. In every language, an empty one therefore takes the kind of the value it meets.
-- PHP reads settings whose keys are exactly `0, 1, 2, ...` as a list, so they are replaced instead of merged. Avoid such keys.
+- PHP cannot tell an empty list from empty settings, so its result shows both as `[]`.
+- PHP reads settings whose keys are exactly `0, 1, 2, ...` as a list, so the rules for a list apply: they replace a list instead of being an error, are an error over other settings instead of being merged, and are refused as a layer. Avoid such keys.
+- JavaScript visits keys that look like whole numbers first. When several keys are wrong, its error can name a different one.
 - JavaScript also treats `undefined` as null. Dates, maps and class instances are single values.
+- In JavaScript the result can hold an ordinary key named `__proto__`, as the input did. Do not copy untrusted settings with `Object.assign`, which would turn that key into the prototype of the copy; `{...settings}` does not.
 - Python treats only `list` and `dict` as lists and settings. A tuple is a single value.
 
 ## Relation to the published classes

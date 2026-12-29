@@ -14,7 +14,7 @@ final class Settings
     /**
      * Overwrites the defaults only with the values that are written. Later layers win.
      *
-     * @throws InvalidArgumentException when a layer writes a different kind of value
+     * @throws InvalidArgumentException when a layer writes a different kind of value, is a list, or is nested too deeply
      */
     public static function compose(array $defaults, array ...$layers): array
     {
@@ -30,8 +30,11 @@ final class Settings
         return $defaults;
     }
 
-    private static function write(array $base, array $layer, string $path): array
+    private static function write(array $base, array $layer, string $path, int $level = 1): array
     {
+        if ($level > 512) {
+            throw new InvalidArgumentException('Settings are nested more than 512 levels deep.');
+        }
         foreach ($layer as $key => $value) {
             if ($value === null) {
                 continue;
@@ -42,11 +45,11 @@ final class Settings
             $here = $path . $key;
 
             if ($current === null) {
-                $base[$key] = $to === 'settings' ? self::write([], $value, $here . '.') : $value;
+                $base[$key] = $to === 'settings' ? self::write([], $value, $here . '.', $level + 1) : $value;
             } elseif ($from === 'settings' && $to === 'nothing') {
                 continue;
             } elseif ($to === 'settings' && ($from === 'settings' || $from === 'nothing')) {
-                $base[$key] = self::write($current, $value, $here . '.');
+                $base[$key] = self::write($current, $value, $here . '.', $level + 1);
             } elseif ($from === $to || ($from === 'nothing' && $to === 'list') || ($from === 'list' && $to === 'nothing')) {
                 $base[$key] = $value;
             } else {
