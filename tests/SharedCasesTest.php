@@ -57,9 +57,7 @@ final class SharedCasesTest extends TestCase
     public function testErrors(array $defaults, array $layers, string $key): void
     {
         $this->expectException(InvalidArgumentException::class);
-        if ($key !== '') {
-            $this->expectExceptionMessage("\"$key\"");
-        }
+        $this->expectExceptionMessage($key === '' ? 'named keys' : "\"$key\"");
         Settings::compose($defaults, ...$layers);
     }
 
@@ -74,6 +72,51 @@ final class SharedCasesTest extends TestCase
                         self::sorted(Settings::compose($a, Settings::compose($b, $c)))
                     );
                 }
+            }
+        }
+    }
+
+    private static function nest(int $levels, string $key = 'a'): array
+    {
+        $settings = ['x' => 1];
+        while (--$levels > 0) {
+            $settings = [$key => $settings];
+        }
+
+        return $settings;
+    }
+
+    public function testReads512Levels(): void
+    {
+        $this->assertSame(self::nest(512), Settings::compose([], self::nest(512)));
+    }
+
+    public function testRefusesOneMoreLevel(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('512');
+        Settings::compose([], self::nest(513));
+    }
+
+    public function testLongKeysDoNotMultiplyMemory(): void
+    {
+        $settings = self::nest(512, str_repeat('k', 1000));
+        $before = memory_get_peak_usage();
+        $this->assertSame($settings, Settings::compose([], $settings));
+        $this->assertLessThan($before + 16 * 1024 * 1024, memory_get_peak_usage());
+    }
+
+    /** PHP only: settings whose keys are exactly 0, 1, 2, ... are a list, so the rules for a list apply. */
+    public function testKeysThatMakeAListInPhp(): void
+    {
+        $list = ['s' => ['a', 'b']];
+        $this->assertSame(['s' => ['c']], Settings::compose($list, ['s' => ['0' => 'c']]));
+        foreach ([[$list, ['s' => ['1' => 'c']]], [['s' => ['x' => 1]], ['s' => ['0' => 'c']]], [['x' => 1], ['0' => 'c']]] as [$defaults, $layer]) {
+            try {
+                Settings::compose($defaults, $layer);
+                $this->fail('Expected an error for ' . json_encode($layer));
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
             }
         }
     }
