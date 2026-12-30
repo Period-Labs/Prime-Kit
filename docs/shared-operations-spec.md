@@ -22,7 +22,7 @@ Define the operations that PHP, Python and JavaScript answer the same way. The i
 
 ## Scope
 
-Two operations: empty, and settings. The published PHP package 0.1.0 does not contain them.
+Two operations: empty, and settings. PHP contains them since 0.2.0; the Python and JavaScript realizations are in the repository and not published.
 
 ## Requirements
 
